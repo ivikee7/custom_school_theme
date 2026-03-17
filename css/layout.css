@@ -1,0 +1,239 @@
+.layout-container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.top-bar {
+  background: #020617;
+  color: #cbd5e1;
+  font-size: 0.875rem;
+}
+
+.top-bar .container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1rem;
+}
+
+.top-bar .region {
+  padding: 0.45rem 0;
+}
+
+.announcement-text {
+  margin: 0;
+  color: #e2e8f0;
+}
+
+.highlight-features {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.highlight-features li {
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  border-radius: 999px;
+  padding: 0.2rem 0.6rem;
+  color: #f8fafc;
+  font-size: 0.75rem;
+}
+
+.priority-5 .announcement-text,
+.priority-6 .announcement-text,
+.priority-7 .announcement-text,
+.priority-8 .announcement-text,
+.priority-9 .announcement-text,
+.priority-10 .announcement-text {
+  font-weight: 700;
+}
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.header-static .site-header {
+  position: static;
+}
+
+.header-variant-glass .site-header {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: saturate(130%) blur(9px);
+}
+
+.header-variant-contrast .site-header {
+  background: var(--color-brand);
+  border-bottom-color: transparent;
+}
+
+.header-variant-contrast .branding .site-name,
+.header-variant-contrast .school-tagline,
+.header-variant-contrast .primary-nav .menu-item > a,
+.header-variant-contrast .menu.menu-level-0 .menu-item > a {
+  color: #f8fafc;
+}
+
+.header-variant-contrast .primary-nav .menu-item > a,
+.header-variant-contrast .menu.menu-level-0 .menu-item > a {
+  border-color: rgba(226, 232, 240, 0.35);
+  background: rgba(15, 23, 42, 0.35);
+}
+
+.density-compact .header-inner {
+  padding: 0.65rem 0;
+}
+
+.density-compact .site-main {
+  padding: 1rem 0 1.75rem;
+}
+
+.density-compact .content-area,
+.density-compact .sidebar .region {
+  padding: 0.9rem;
+}
+
+.density-airy .header-inner {
+  padding: 1.35rem 0;
+}
+
+.density-airy .site-main {
+  padding: 2rem 0 3rem;
+}
+
+.density-airy .content-area,
+.density-airy .sidebar .region {
+  padding: 1.6rem;
+}
+
+.header-inner {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 0;
+}
+
+.highlighted {
+  background: #fffbeb;
+  border-bottom: 1px solid #fcd34d;
+}
+
+.highlighted .region {
+  padding: 0.7rem 0;
+}
+
+.breadcrumb-wrap {
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.breadcrumb-wrap .region {
+  padding: 0.65rem 0;
+}
+
+.site-main {
+  flex: 1;
+  padding: 1.5rem 0 2.5rem;
+}
+
+.main-grid {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.main-grid.has-no-sidebar,
+.main-grid.has-sidebar-first,
+.main-grid.has-sidebar-second,
+.main-grid.has-both-sidebars {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.content-area {
+  min-width: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  padding: 1.25rem;
+}
+
+.sidebar .region {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  padding: 1rem;
+}
+
+.site-footer {
+  margin-top: auto;
+  background: var(--color-footer-bg);
+  color: var(--color-footer-text);
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+  padding: 2.25rem 0;
+}
+
+.footer-column {
+  min-width: 0;
+}
+
+.footer-bottom {
+  border-top: 1px solid #1e293b;
+}
+
+.footer-bottom-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  justify-content: space-between;
+  padding: 0.95rem 0;
+  font-size: 0.875rem;
+  color: #94a3b8;
+}
+
+@media (max-width: 61.99rem) {
+  .site-header {
+    position: static;
+  }
+
+  .header-inner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (min-width: 62rem) {
+  .main-grid.has-sidebar-first {
+    grid-template-columns: 280px minmax(0, 1fr);
+  }
+
+  .main-grid.has-sidebar-second {
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
+
+  .main-grid.has-both-sidebars {
+    grid-template-columns: 250px minmax(0, 1fr) 250px;
+  }
+
+  .footer-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .footer-bottom-inner {
+    flex-direction: row;
+    align-items: center;
+  }
+}

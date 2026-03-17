@@ -1,0 +1,84 @@
+{#
+/**
+ * @file
+ * Custom School Theme: Generic HTML table.
+ *
+ * Available variables:
+ * - attributes: <table> attributes.
+ * - caption: caption string.
+ * - colgroups[n].attributes / .cols[m].attributes.
+ * - header[n].tag / .attributes / .content.
+ * - rows[n].attributes / .cells[m].tag / .attributes / .content.
+ * - footer: same structure as rows.
+ * - sticky: boolean for sticky header.
+ * - empty: empty row message.
+ * - header_columns: column count for the empty message colspan.
+ */
+#}
+<div class="cst-table-wrapper{{ attributes.hasClass('responsive-enabled') ? ' cst-table-wrapper--scroll' : '' }}">
+  <table{{ attributes.addClass('cst-table', sticky ? 'cst-table--sticky') }}>
+
+    {% if caption %}
+      <caption class="cst-table__caption">{{ caption }}</caption>
+    {% endif %}
+
+    {% for colgroup in colgroups %}
+      {% if colgroup.cols %}
+        <colgroup{{ colgroup.attributes }}>
+          {% for col in colgroup.cols %}
+            <col{{ col.attributes }} />
+          {% endfor %}
+        </colgroup>
+      {% else %}
+        <colgroup{{ colgroup.attributes }} />
+      {% endif %}
+    {% endfor %}
+
+    {% if header %}
+      <thead class="cst-table__head">
+        <tr>
+          {% for cell in header %}
+            <{{ cell.tag }}{{ cell.attributes.addClass('cst-table__th') }}>
+              {{- cell.content -}}
+            </{{ cell.tag }}>
+          {% endfor %}
+        </tr>
+      </thead>
+    {% endif %}
+
+    {% if rows %}
+      <tbody class="cst-table__body">
+        {% for row in rows %}
+          <tr{{ row.attributes.addClass('cst-table__row', loop.index is odd ? 'is-odd' : 'is-even') }}>
+            {% for cell in row.cells %}
+              <{{ cell.tag }}{{ cell.attributes.addClass(cell.active_table_sort ? 'is-active') }}>
+                {{- cell.content -}}
+              </{{ cell.tag }}>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    {% elseif empty %}
+      <tbody>
+        <tr class="cst-table__row cst-table__row--empty">
+          <td colspan="{{ header_columns }}" class="cst-table__empty">{{ empty }}</td>
+        </tr>
+      </tbody>
+    {% endif %}
+
+    {% if footer %}
+      <tfoot class="cst-table__foot">
+        {% for row in footer %}
+          <tr{{ row.attributes.addClass('cst-table__row') }}>
+            {% for cell in row.cells %}
+              <{{ cell.tag }}{{ cell.attributes }}>
+                {{- cell.content -}}
+              </{{ cell.tag }}>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      </tfoot>
+    {% endif %}
+
+  </table>
+</div>

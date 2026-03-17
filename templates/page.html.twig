@@ -1,0 +1,113 @@
+{#
+/**
+ * @file
+ * Theme override to display a single page.
+ */
+#}
+<div class="layout-container">
+  {% if show_top_bar and (page.top_bar or announcement_text or highlight_features) %}
+    <div class="top-bar priority-{{ announcement_priority }}">
+      <div class="container">
+        {{ page.top_bar }}
+        {% if announcement_text %}
+          <p class="announcement-text">{{ announcement_text }}</p>
+        {% endif %}
+        {% if highlight_features %}
+          <ul class="highlight-features" aria-label="{{ 'Highlighted school features'|t }}">
+            {% for feature in highlight_features %}
+              <li>{{ feature }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+
+  <header class="site-header" role="banner">
+    <div class="container header-inner">
+      <div class="branding">
+        {{ page.header }}
+        {% if school_tagline %}
+          <p class="school-tagline">{{ school_tagline }}</p>
+        {% endif %}
+      </div>
+      {% if page.primary_menu %}
+        <nav class="primary-nav" aria-label="{{ 'Primary menu'|t }}">
+          {{ page.primary_menu }}
+        </nav>
+      {% endif %}
+
+      {% if contact_email or contact_phone or admissions_url %}
+        <div class="header-actions">
+          {% if contact_phone %}
+            <a href="tel:{{ contact_phone|replace({' ': ''}) }}" class="contact-link contact-phone">{{ contact_phone }}</a>
+          {% endif %}
+          {% if contact_email %}
+            <a href="mailto:{{ contact_email }}" class="contact-link contact-email">{{ contact_email }}</a>
+          {% endif %}
+          {% if admissions_url %}
+            <a href="{{ admissions_url }}" class="admissions-cta">{{ cta_label }}</a>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </header>
+
+  {% if page.highlighted %}
+    <section class="highlighted">
+      <div class="container">
+        {{ page.highlighted }}
+      </div>
+    </section>
+  {% endif %}
+
+  {% if show_breadcrumbs and page.breadcrumb %}
+    <div class="breadcrumb-wrap">
+      <div class="container">
+        {{ page.breadcrumb }}
+      </div>
+    </div>
+  {% endif %}
+
+  <main id="main-content" class="site-main" role="main">
+    <div class="container main-grid{% if page.sidebar_first and page.sidebar_second %} has-both-sidebars{% elseif page.sidebar_first %} has-sidebar-first{% elseif page.sidebar_second %} has-sidebar-second{% else %} has-no-sidebar{% endif %}">
+      {% if page.sidebar_first %}
+        <aside class="sidebar sidebar-first" role="complementary">
+          {{ page.sidebar_first }}
+        </aside>
+      {% endif %}
+
+      <section class="content-area">
+        {{ page.content }}
+      </section>
+
+      {% if page.sidebar_second %}
+        <aside class="sidebar sidebar-second" role="complementary">
+          {{ page.sidebar_second }}
+        </aside>
+      {% endif %}
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      {% if page.footer_first %}
+        <div class="footer-column">{{ page.footer_first }}</div>
+      {% endif %}
+      {% if page.footer_second %}
+        <div class="footer-column">{{ page.footer_second }}</div>
+      {% endif %}
+      {% if page.footer_third %}
+        <div class="footer-column">{{ page.footer_third }}</div>
+      {% endif %}
+    </div>
+    <div class="footer-bottom">
+      <div class="container footer-bottom-inner">
+        <div>{{ page.footer_bottom }}</div>
+        {% if footer_note %}
+          <small>{{ footer_note }}{% if admissions_deadline %} {{ 'Deadline:'|t }} {{ admissions_deadline }}{% endif %}</small>
+        {% endif %}
+      </div>
+    </div>
+  </footer>
+</div>

@@ -1,0 +1,20 @@
+{#
+/**
+ * @file
+ * Custom School Theme: Views grouping row.
+ *
+ * Available variables:
+ * - title: group heading.
+ * - content: rendered rows within the group.
+ * - grouping_level: integer 0-based depth for nested groups.
+ */
+#}
+{% set tag = 'h' ~ ([2, grouping_level + 2]|max) %}
+<div class="cst-view-grouping cst-view-grouping--level-{{ grouping_level }}">
+  {% if title %}
+    <{{ tag }} class="cst-view-grouping__title">{{ title }}</{{ tag }}>
+  {% endif %}
+  <div class="cst-view-grouping__content">
+    {{ content }}
+  </div>
+</div>

@@ -1,0 +1,35 @@
+{#
+/**
+ * @file
+ * Custom School Theme: Links list (node operations, secondary tabs, etc.)
+ *
+ * Available variables:
+ * - attributes: <ul> attributes.
+ * - links[n].text / .url / .title / .attributes / .html.
+ * - heading.text / .level / .attributes.
+ */
+#}
+{% if links %}
+  {% if heading %}
+    {% if heading.level %}
+      <{{ heading.level }}{{ heading.attributes }}>{{ heading.text }}</{{ heading.level }}>
+    {% else %}
+      <h2{{ heading.attributes }}>{{ heading.text }}</h2>
+    {% endif %}
+  {% endif %}
+  <ul{{ attributes.addClass('cst-links') }}>
+    {% for key, item in links %}
+      <li{{ item.attributes.addClass('cst-links__item', 'cst-links__item--' ~ key|clean_class) }}>
+        {% if item.url %}
+          {{ link(item.text, item.url, {'title': item.title, 'class': ['cst-links__link']} ) }}
+        {% else %}
+          {% if item.html %}
+            {{ item.text }}
+          {% else %}
+            {{ item.text|e }}
+          {% endif %}
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+{% endif %}

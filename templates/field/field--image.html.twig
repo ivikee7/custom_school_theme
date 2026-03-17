@@ -1,0 +1,24 @@
+{#
+/**
+ * @file
+ * Custom School Theme: Image field.
+ *
+ * Wraps each image in a figure with optional link and alt-based title.
+ */
+#}
+{% if label_hidden %}
+  {% for item in items %}
+    <figure{{ item.attributes.addClass('cst-image') }}>
+      {{ item.content }}
+    </figure>
+  {% endfor %}
+{% else %}
+  <div{{ attributes.addClass('cst-field', 'cst-field--image') }}>
+    <div{{ title_attributes.addClass('cst-field__label') }}>{{ label }}</div>
+    {% for item in items %}
+      <figure{{ item.attributes.addClass('cst-image') }}>
+        {{ item.content }}
+      </figure>
+    {% endfor %}
+  </div>
+{% endif %}

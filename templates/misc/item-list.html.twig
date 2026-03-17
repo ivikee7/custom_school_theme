@@ -1,0 +1,36 @@
+{#
+/**
+ * @file
+ * Custom School Theme: Generic item list (ul / ol).
+ *
+ * Available variables:
+ * - title: optional heading.
+ * - list_type: "ul" or "ol".
+ * - items[n].value / .attributes.
+ * - attributes: list element attributes.
+ * - wrapper_attributes: outer wrapper attributes.
+ * - empty: message when no items.
+ * - context.list_style: optional modifier class.
+ */
+#}
+{% if context.list_style %}
+  {% set attributes = attributes.addClass('item-list__' ~ context.list_style) %}
+{% endif %}
+
+{% if items or empty %}
+  <div{{ wrapper_attributes.addClass('cst-item-list') }}>
+    {% if title is not empty %}
+      <h3 class="cst-item-list__title">{{ title }}</h3>
+    {% endif %}
+
+    {% if items %}
+      <{{ list_type }}{{ attributes.addClass('cst-item-list__list') }}>
+        {% for item in items %}
+          <li{{ item.attributes.addClass('cst-item-list__item') }}>{{ item.value }}</li>
+        {% endfor %}
+      </{{ list_type }}>
+    {% else %}
+      <p class="cst-item-list__empty">{{ empty }}</p>
+    {% endif %}
+  </div>
+{% endif %}

@@ -1,0 +1,10 @@
+{% if title %}
+  <h3>{{ title }}</h3>
+{% endif %}
+<div class="view-unformatted">
+  {% for row in rows %}
+    <div class="view-row">
+      {{ row.content }}
+    </div>
+  {% endfor %}
+</div>

@@ -1,0 +1,43 @@
+{#
+/**
+ * @file
+ * Custom School Theme: Node full-page view mode.
+ *
+ * Available variables: same as node.html.twig.
+ */
+#}
+{%
+  set classes = [
+    'cst-article',
+    'node',
+    'node--type-' ~ node.bundle|clean_class,
+    'node--view-mode-full',
+    not node.isPublished() ? 'node--unpublished',
+  ]|filter(x => x)
+%}
+<article{{ attributes.addClass(classes) }}>
+  {{ title_prefix }}
+  {% if not page %}
+    <h2{{ title_attributes.addClass('cst-article__title') }}>
+      <a href="{{ url }}" rel="bookmark">{{ label }}</a>
+    </h2>
+  {% endif %}
+  {{ title_suffix }}
+
+  {% if display_submitted %}
+    <div class="cst-article__meta">
+      <span class="cst-article__author">{{ author_name }}</span>
+      <time class="cst-article__date">{{ date }}</time>
+    </div>
+  {% endif %}
+
+  {% if content.field_image is not empty %}
+    <div class="cst-article__hero">
+      {{ content.field_image }}
+    </div>
+  {% endif %}
+
+  <div{{ content_attributes.addClass('cst-article__body') }}>
+    {{ content|without('field_image') }}
+  </div>
+</article>

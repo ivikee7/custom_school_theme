@@ -1,0 +1,44 @@
+{#
+/**
+ * @file
+ * Custom School Theme: Status messages (status / warning / error).
+ *
+ * Available variables:
+ * - message_list: keyed by type (status|warning|error), each with array of messages.
+ * - status_headings: readable heading per type.
+ * - attributes: wrapper attributes.
+ */
+#}
+<div data-drupal-messages>
+  {% for type, messages in message_list %}
+    {%
+      set type_classes = [
+        'cst-message',
+        'cst-message--' ~ type,
+      ]
+    %}
+    <div role="{{ type == 'error' ? 'alert' : 'status' }}"
+         aria-label="{{ status_headings[type] }}"
+         {{ attributes.addClass(type_classes)|without('role', 'aria-label') }}>
+      {% if status_headings[type] %}
+        <h2 class="visually-hidden">{{ status_headings[type] }}</h2>
+      {% endif %}
+
+      <div class="cst-message__icon" aria-hidden="true">
+        {% if type == 'status' %}✓{% elseif type == 'warning' %}⚠{% elseif type == 'error' %}✕{% endif %}
+      </div>
+
+      <div class="cst-message__content">
+        {% if messages|length > 1 %}
+          <ul class="cst-message__list">
+            {% for message in messages %}
+              <li>{{ message }}</li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          {{ messages|first }}
+        {% endif %}
+      </div>
+    </div>
+  {% endfor %}
+</div>

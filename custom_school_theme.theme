@@ -1,0 +1,509 @@
+<?php
+
+declare(strict_types=1);
+
+use Drupal\Component\Utility\Html;
+use Drupal\Core\Form\FormStateInterface;
+
+/**
+ * Implements hook_preprocess_html().
+ */
+function custom_school_theme_preprocess_html(array &$variables): void {
+  $variables['attributes']['class'][] = 'custom-school-theme';
+
+  $density = custom_school_theme_allowed_value((string) theme_get_setting('content_density'), [
+    'compact',
+    'comfortable',
+    'airy',
+  ], 'comfortable');
+
+  $header_variant = custom_school_theme_allowed_value((string) theme_get_setting('header_variant'), [
+    'solid',
+    'glass',
+    'contrast',
+  ], 'solid');
+
+  $variables['attributes']['class'][] = 'density-' . $density;
+  $variables['attributes']['class'][] = 'header-variant-' . $header_variant;
+  $variables['attributes']['class'][] = custom_school_theme_setting_bool('sticky_header', TRUE) ? 'header-sticky' : 'header-static';
+
+  $custom_css_class = trim((string) theme_get_setting('custom_css_class'));
+  if ($custom_css_class !== '') {
+    $variables['attributes']['class'][] = Html::getClass($custom_css_class);
+  }
+
+  $variables['#attached']['drupalSettings']['customSchoolTheme'] = [
+    'externalLinksNewTab' => custom_school_theme_setting_bool('external_links_new_tab', TRUE),
+    'cssVariables' => [
+      '--color-bg' => custom_school_theme_normalize_hex_color((string) theme_get_setting('background_color'), '#F8FAFC'),
+      '--color-surface' => custom_school_theme_normalize_hex_color((string) theme_get_setting('surface_color'), '#FFFFFF'),
+      '--color-text' => custom_school_theme_normalize_hex_color((string) theme_get_setting('text_color'), '#0F172A'),
+      '--color-muted' => custom_school_theme_normalize_hex_color((string) theme_get_setting('muted_color'), '#475569'),
+      '--color-border' => custom_school_theme_normalize_hex_color((string) theme_get_setting('border_color'), '#E2E8F0'),
+      '--color-brand' => custom_school_theme_normalize_hex_color((string) theme_get_setting('brand_color'), '#0F172A'),
+      '--color-brand-soft' => custom_school_theme_normalize_hex_color((string) theme_get_setting('brand_soft_color'), '#334155'),
+      '--color-accent' => custom_school_theme_normalize_hex_color((string) theme_get_setting('accent_color'), '#F59E0B'),
+      '--color-accent-strong' => custom_school_theme_normalize_hex_color((string) theme_get_setting('accent_strong_color'), '#D97706'),
+      '--color-footer-bg' => custom_school_theme_normalize_hex_color((string) theme_get_setting('footer_bg_color'), '#0F172A'),
+      '--color-footer-text' => custom_school_theme_normalize_hex_color((string) theme_get_setting('footer_text_color'), '#CBD5E1'),
+      '--container-width' => custom_school_theme_setting_int('container_width', 1200, 960, 1600) . 'px',
+      '--radius' => custom_school_theme_setting_int('border_radius', 14, 0, 32) . 'px',
+    ],
+  ];
+}
+
+/**
+ * Implements hook_preprocess_page().
+ */
+function custom_school_theme_preprocess_page(array &$variables): void {
+  $variables['show_top_bar'] = custom_school_theme_setting_bool('show_top_bar', TRUE);
+  $variables['show_breadcrumbs'] = custom_school_theme_setting_bool('show_breadcrumbs', TRUE);
+  $variables['school_tagline'] = (string) theme_get_setting('school_tagline');
+  $variables['announcement_text'] = (string) theme_get_setting('announcement_text');
+  $variables['footer_note'] = (string) theme_get_setting('footer_note');
+  $variables['contact_email'] = (string) theme_get_setting('contact_email');
+  $variables['contact_phone'] = (string) theme_get_setting('contact_phone');
+  $variables['admissions_url'] = (string) theme_get_setting('admissions_url');
+  $variables['admissions_deadline'] = (string) theme_get_setting('admissions_deadline');
+  $variables['cta_label'] = trim((string) theme_get_setting('cta_label'));
+  if ($variables['cta_label'] === '') {
+    $variables['cta_label'] = (string) t('Apply now');
+  }
+
+  $variables['announcement_priority'] = custom_school_theme_setting_int('announcement_priority', 0, -10, 10);
+  $variables['highlight_features'] = custom_school_theme_selected_feature_labels();
+}
+
+/**
+ * Implements hook_preprocess_views_view_table().
+ */
+function custom_school_theme_preprocess_views_view_table(array &$variables): void {
+  if (empty($variables['header']) || empty($variables['rows'])) {
+    return;
+  }
+
+  $header_labels = [];
+  foreach ($variables['header'] as $key => $column) {
+    $header_labels[$key] = trim(strip_tags((string) ($column['content'] ?? '')));
+  }
+
+  foreach ($variables['rows'] as $row_index => $row) {
+    if (empty($row['columns'])) {
+      continue;
+    }
+
+    foreach ($row['columns'] as $key => $column) {
+      if (!isset($variables['rows'][$row_index]['columns'][$key]['attributes'])) {
+        continue;
+      }
+
+      if (!empty($header_labels[$key])) {
+        $variables['rows'][$row_index]['columns'][$key]['attributes']->setAttribute('data-label', $header_labels[$key]);
+      }
+    }
+  }
+}
+
+/**
+ * Implements hook_preprocess_table().
+ */
+function custom_school_theme_preprocess_table(array &$variables): void {
+  if (empty($variables['header']) || empty($variables['rows'])) {
+    return;
+  }
+
+  $header_labels = [];
+  foreach ($variables['header'] as $index => $cell) {
+    $header_labels[$index] = trim(strip_tags((string) ($cell['content'] ?? '')));
+  }
+
+  foreach ($variables['rows'] as $row_index => $row) {
+    if (empty($row['cells'])) {
+      continue;
+    }
+
+    foreach ($row['cells'] as $cell_index => $cell) {
+      if (!isset($variables['rows'][$row_index]['cells'][$cell_index]['attributes'])) {
+        continue;
+      }
+
+      if (!empty($header_labels[$cell_index])) {
+        $variables['rows'][$row_index]['cells'][$cell_index]['attributes']->setAttribute('data-label', $header_labels[$cell_index]);
+      }
+    }
+  }
+}
+
+/**
+ * Implements hook_theme_suggestions_menu_alter().
+ */
+function custom_school_theme_theme_suggestions_menu_alter(array &$suggestions, array $variables): void {
+  $menu_name = $variables['element']['#original_link']['menu_name'] ?? $variables['menu_name'] ?? NULL;
+  if (!$menu_name) {
+    return;
+  }
+
+  if ($menu_name === 'footer') {
+    $suggestions[] = 'menu__footer';
+  }
+}
+
+/**
+ * Implements hook_form_system_theme_settings_alter().
+ */
+function custom_school_theme_form_system_theme_settings_alter(array &$form, FormStateInterface $form_state): void {
+  $form['custom_school_theme'] = [
+    '#type' => 'details',
+    '#title' => t('Custom School Theme settings'),
+    '#open' => TRUE,
+  ];
+
+  $form['custom_school_theme']['display'] = [
+    '#type' => 'details',
+    '#title' => t('Display and layout'),
+    '#open' => TRUE,
+  ];
+
+  $form['custom_school_theme']['display']['show_top_bar'] = [
+    '#type' => 'checkbox',
+    '#title' => t('Show top bar region'),
+    '#default_value' => custom_school_theme_setting_bool('show_top_bar', TRUE),
+  ];
+
+  $form['custom_school_theme']['display']['show_breadcrumbs'] = [
+    '#type' => 'checkbox',
+    '#title' => t('Show breadcrumbs'),
+    '#default_value' => custom_school_theme_setting_bool('show_breadcrumbs', TRUE),
+  ];
+
+  $form['custom_school_theme']['display']['sticky_header'] = [
+    '#type' => 'checkbox',
+    '#title' => t('Use sticky header on desktop'),
+    '#default_value' => custom_school_theme_setting_bool('sticky_header', TRUE),
+  ];
+
+  $form['custom_school_theme']['display']['content_density'] = [
+    '#type' => 'radios',
+    '#title' => t('Content density'),
+    '#options' => [
+      'compact' => t('Compact'),
+      'comfortable' => t('Comfortable'),
+      'airy' => t('Airy'),
+    ],
+    '#default_value' => custom_school_theme_allowed_value((string) theme_get_setting('content_density'), [
+      'compact',
+      'comfortable',
+      'airy',
+    ], 'comfortable'),
+  ];
+
+  $form['custom_school_theme']['display']['header_variant'] = [
+    '#type' => 'select',
+    '#title' => t('Header visual variant'),
+    '#options' => [
+      'solid' => t('Solid'),
+      'glass' => t('Glass'),
+      'contrast' => t('Contrast'),
+    ],
+    '#default_value' => custom_school_theme_allowed_value((string) theme_get_setting('header_variant'), [
+      'solid',
+      'glass',
+      'contrast',
+    ], 'solid'),
+  ];
+
+  $form['custom_school_theme']['display']['container_width'] = [
+    '#type' => 'number',
+    '#title' => t('Maximum container width (px)'),
+    '#default_value' => custom_school_theme_setting_int('container_width', 1200, 960, 1600),
+    '#min' => 960,
+    '#max' => 1600,
+    '#step' => 10,
+  ];
+
+  $form['custom_school_theme']['display']['border_radius'] = [
+    '#type' => 'range',
+    '#title' => t('Global border radius'),
+    '#default_value' => custom_school_theme_setting_int('border_radius', 14, 0, 32),
+    '#min' => 0,
+    '#max' => 32,
+    '#step' => 1,
+  ];
+
+  $form['custom_school_theme']['content'] = [
+    '#type' => 'details',
+    '#title' => t('Content and messaging'),
+    '#open' => FALSE,
+  ];
+
+  $form['custom_school_theme']['content']['school_tagline'] = [
+    '#type' => 'textfield',
+    '#title' => t('School tagline'),
+    '#default_value' => theme_get_setting('school_tagline'),
+    '#maxlength' => 160,
+  ];
+
+  $form['custom_school_theme']['content']['announcement_text'] = [
+    '#type' => 'textarea',
+    '#title' => t('Top bar announcement'),
+    '#default_value' => theme_get_setting('announcement_text'),
+    '#rows' => 2,
+  ];
+
+  $form['custom_school_theme']['content']['announcement_priority'] = [
+    '#type' => 'weight',
+    '#title' => t('Announcement priority'),
+    '#default_value' => custom_school_theme_setting_int('announcement_priority', 0, -10, 10),
+    '#description' => t('Higher values indicate a stronger emphasis in the top bar.'),
+  ];
+
+  $form['custom_school_theme']['content']['footer_note'] = [
+    '#type' => 'textfield',
+    '#title' => t('Footer note'),
+    '#default_value' => theme_get_setting('footer_note'),
+    '#maxlength' => 255,
+  ];
+
+  $form['custom_school_theme']['content']['highlight_features'] = [
+    '#type' => 'checkboxes',
+    '#title' => t('Highlighted feature chips'),
+    '#options' => custom_school_theme_feature_options(),
+    '#default_value' => custom_school_theme_checkbox_setting_values('highlight_features'),
+    '#description' => t('Selected features are rendered as highlighted chips on the page.'),
+  ];
+
+  $form['custom_school_theme']['contact'] = [
+    '#type' => 'details',
+    '#title' => t('Admissions and contact'),
+    '#open' => FALSE,
+  ];
+
+  $form['custom_school_theme']['contact']['contact_email'] = [
+    '#type' => 'email',
+    '#title' => t('Contact email'),
+    '#default_value' => theme_get_setting('contact_email'),
+  ];
+
+  $form['custom_school_theme']['contact']['contact_phone'] = [
+    '#type' => 'tel',
+    '#title' => t('Contact phone'),
+    '#default_value' => theme_get_setting('contact_phone'),
+  ];
+
+  $form['custom_school_theme']['contact']['admissions_url'] = [
+    '#type' => 'url',
+    '#title' => t('Admissions URL'),
+    '#default_value' => theme_get_setting('admissions_url'),
+  ];
+
+  $form['custom_school_theme']['contact']['admissions_deadline'] = [
+    '#type' => 'date',
+    '#title' => t('Admissions deadline'),
+    '#default_value' => theme_get_setting('admissions_deadline'),
+  ];
+
+  $form['custom_school_theme']['contact']['cta_label'] = [
+    '#type' => 'textfield',
+    '#title' => t('Admissions button label'),
+    '#default_value' => (string) (theme_get_setting('cta_label') ?? 'Apply now'),
+    '#maxlength' => 40,
+  ];
+
+  $form['custom_school_theme']['palette'] = [
+    '#type' => 'details',
+    '#title' => t('Color palette'),
+    '#open' => FALSE,
+  ];
+
+  $form['custom_school_theme']['palette']['brand_color'] = [
+    '#type' => 'color',
+    '#title' => t('Brand color'),
+    '#default_value' => custom_school_theme_normalize_hex_color((string) theme_get_setting('brand_color'), '#0F172A'),
+  ];
+
+  $form['custom_school_theme']['palette']['brand_soft_color'] = [
+    '#type' => 'color',
+    '#title' => t('Brand soft color'),
+    '#default_value' => custom_school_theme_normalize_hex_color((string) theme_get_setting('brand_soft_color'), '#334155'),
+  ];
+
+  $form['custom_school_theme']['palette']['accent_color'] = [
+    '#type' => 'color',
+    '#title' => t('Accent color'),
+    '#default_value' => custom_school_theme_normalize_hex_color((string) theme_get_setting('accent_color'), '#F59E0B'),
+  ];
+
+  $form['custom_school_theme']['palette']['accent_strong_color'] = [
+    '#type' => 'color',
+    '#title' => t('Accent strong color'),
+    '#default_value' => custom_school_theme_normalize_hex_color((string) theme_get_setting('accent_strong_color'), '#D97706'),
+  ];
+
+  $form['custom_school_theme']['palette']['background_color'] = [
+    '#type' => 'color',
+    '#title' => t('Background color'),
+    '#default_value' => custom_school_theme_normalize_hex_color((string) theme_get_setting('background_color'), '#F8FAFC'),
+  ];
+
+  $form['custom_school_theme']['palette']['surface_color'] = [
+    '#type' => 'color',
+    '#title' => t('Surface color'),
+    '#default_value' => custom_school_theme_normalize_hex_color((string) theme_get_setting('surface_color'), '#FFFFFF'),
+  ];
+
+  $form['custom_school_theme']['palette']['text_color'] = [
+    '#type' => 'color',
+    '#title' => t('Text color'),
+    '#default_value' => custom_school_theme_normalize_hex_color((string) theme_get_setting('text_color'), '#0F172A'),
+  ];
+
+  $form['custom_school_theme']['palette']['muted_color'] = [
+    '#type' => 'color',
+    '#title' => t('Muted text color'),
+    '#default_value' => custom_school_theme_normalize_hex_color((string) theme_get_setting('muted_color'), '#475569'),
+  ];
+
+  $form['custom_school_theme']['palette']['border_color'] = [
+    '#type' => 'color',
+    '#title' => t('Border color'),
+    '#default_value' => custom_school_theme_normalize_hex_color((string) theme_get_setting('border_color'), '#E2E8F0'),
+  ];
+
+  $form['custom_school_theme']['palette']['footer_bg_color'] = [
+    '#type' => 'color',
+    '#title' => t('Footer background color'),
+    '#default_value' => custom_school_theme_normalize_hex_color((string) theme_get_setting('footer_bg_color'), '#0F172A'),
+  ];
+
+  $form['custom_school_theme']['palette']['footer_text_color'] = [
+    '#type' => 'color',
+    '#title' => t('Footer text color'),
+    '#default_value' => custom_school_theme_normalize_hex_color((string) theme_get_setting('footer_text_color'), '#CBD5E1'),
+  ];
+
+  $form['custom_school_theme']['advanced'] = [
+    '#type' => 'details',
+    '#title' => t('Advanced'),
+    '#open' => FALSE,
+  ];
+
+  $form['custom_school_theme']['advanced']['external_links_new_tab'] = [
+    '#type' => 'checkbox',
+    '#title' => t('Open external links in a new tab'),
+    '#default_value' => custom_school_theme_setting_bool('external_links_new_tab', TRUE),
+  ];
+
+  $form['custom_school_theme']['advanced']['custom_css_class'] = [
+    '#type' => 'textfield',
+    '#title' => t('Custom body class'),
+    '#default_value' => theme_get_setting('custom_css_class'),
+    '#description' => t('Optional class for targeted styling, for example: campaign-open-day.'),
+    '#maxlength' => 64,
+  ];
+
+  $form['#submit'][] = 'custom_school_theme_theme_settings_submit';
+}
+
+/**
+ * Submit callback for theme settings.
+ */
+function custom_school_theme_theme_settings_submit(array &$form, FormStateInterface $form_state): void {
+  $allowed_features = array_keys(custom_school_theme_feature_options());
+  $selected_features = array_values(array_filter((array) $form_state->getValue('highlight_features')));
+  $selected_features = array_map('strval', $selected_features);
+
+  // Persist only allowed keys as a clean sequence.
+  $form_state->setValue('highlight_features', array_values(array_intersect($allowed_features, $selected_features)));
+}
+
+/**
+ * Returns selectable feature labels.
+ *
+ * @return array<string, \Drupal\Core\StringTranslation\TranslatableMarkup>
+ *   Feature labels keyed by machine name.
+ */
+function custom_school_theme_feature_options(): array {
+  return [
+    'stem_labs' => t('STEM labs'),
+    'sports_academy' => t('Sports academy'),
+    'creative_arts' => t('Creative arts'),
+    'career_counseling' => t('Career counseling'),
+    'safe_transport' => t('Safe transport'),
+  ];
+}
+
+/**
+ * Returns selected feature labels for template output.
+ *
+ * @return string[]
+ *   Human-readable feature labels.
+ */
+function custom_school_theme_selected_feature_labels(): array {
+  $labels = [];
+  $options = custom_school_theme_feature_options();
+
+  foreach (custom_school_theme_checkbox_setting_values('highlight_features') as $feature_key) {
+    if (isset($options[$feature_key])) {
+      $labels[] = (string) $options[$feature_key];
+    }
+  }
+
+  return $labels;
+}
+
+/**
+ * Normalizes a checkbox setting into a compact string list.
+ *
+ * @return string[]
+ *   Selected option keys.
+ */
+function custom_school_theme_checkbox_setting_values(string $setting_name): array {
+  $value = theme_get_setting($setting_name);
+  if (!is_array($value)) {
+    return [];
+  }
+
+  $selected = [];
+  foreach ($value as $item) {
+    if (is_string($item) && $item !== '') {
+      $selected[] = $item;
+    }
+  }
+
+  return array_values(array_unique($selected));
+}
+
+/**
+ * Ensures a selected value belongs to a known options list.
+ */
+function custom_school_theme_allowed_value(string $value, array $allowed, string $fallback): string {
+  return in_array($value, $allowed, TRUE) ? $value : $fallback;
+}
+
+/**
+ * Reads an integer setting constrained to a range.
+ */
+function custom_school_theme_setting_int(string $setting_name, int $fallback, int $min, int $max): int {
+  $value = (int) theme_get_setting($setting_name);
+  if ($value < $min || $value > $max) {
+    return $fallback;
+  }
+
+  return $value;
+}
+
+/**
+ * Reads a boolean setting with fallback support for missing keys.
+ */
+function custom_school_theme_setting_bool(string $setting_name, bool $fallback): bool {
+  $value = theme_get_setting($setting_name);
+  return $value === NULL ? $fallback : (bool) $value;
+}
+
+/**
+ * Returns a normalized six-digit hex color or a fallback.
+ */
+function custom_school_theme_normalize_hex_color(string $value, string $fallback): string {
+  $value = trim($value);
+  return preg_match('/^#[0-9a-fA-F]{6}$/', $value) === 1 ? strtoupper($value) : $fallback;
+}

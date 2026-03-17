@@ -1,0 +1,119 @@
+/* =============================================================================
+   Comment and Search Result components
+   ============================================================================= */
+
+/* ── Comment ── */
+.cst-comment {
+  padding: 1rem 1.1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.cst-comment + .cst-comment {
+  margin-top: 1rem;
+}
+
+.cst-comment--unpublished {
+  border-left: 4px solid #ef4444;
+}
+
+.cst-comment--preview {
+  border-left: 4px solid #f59e0b;
+}
+
+.cst-comment__header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: center;
+  margin-bottom: 0.85rem;
+}
+
+.cst-comment__avatar {
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  overflow: hidden;
+  border-radius: 999px;
+}
+
+.cst-comment__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cst-comment__byline {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.cst-comment__author {
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.cst-comment__date {
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+
+.cst-comment__permalink {
+  margin-left: auto;
+  font-size: 0.8rem;
+}
+
+.cst-comment__title {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.cst-comment__body {
+  color: var(--color-text);
+}
+
+/* ── Search result ── */
+.cst-search-result {
+  padding: 1rem 1.1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.cst-search-result + .cst-search-result {
+  margin-top: 1rem;
+}
+
+.cst-search-result__title {
+  margin: 0 0 0.35rem;
+  font-size: 1.1rem;
+  line-height: 1.35;
+}
+
+.cst-search-result__link {
+  color: var(--color-brand);
+  text-decoration: none;
+}
+
+.cst-search-result__link:hover {
+  color: var(--color-accent-strong);
+}
+
+.cst-search-result__snippet {
+  margin: 0 0 0.6rem;
+  color: var(--color-muted);
+}
+
+.cst-search-result__meta,
+.cst-search-result__info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.8rem;
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}

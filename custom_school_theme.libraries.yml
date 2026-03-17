@@ -1,0 +1,27 @@
+global-styling:
+  version: 1.x
+  css:
+    base:
+      css/base.css: {}
+      css/layout.css: {}
+    component:
+      css/components/header.css: {}
+      css/components/navigation.css: {}
+      css/components/content.css: {}
+      css/components/views.css: {}
+      css/components/pager.css: {}
+      css/components/messages.css: {}
+      css/components/article.css: {}
+      css/components/comments-search.css: {}
+      css/components/footer.css: {}
+  dependencies:
+    - core/normalize
+
+global-scripts:
+  version: 1.x
+  js:
+    js/theme.js: {}
+  dependencies:
+    - core/drupal
+    - core/drupalSettings
+    - core/once

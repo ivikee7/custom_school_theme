@@ -1,0 +1,49 @@
+{#
+/**
+ * @file
+ * Custom School Theme: Generic field wrapper.
+ *
+ * Available variables:
+ * - label / label_hidden / label_display.
+ * - items[n].content / items[n].attributes.
+ * - multiple: boolean.
+ * - field_name / field_type / entity_type.
+ * - attributes / title_attributes.
+ */
+#}
+{%
+  set title_classes = [
+    'cst-field__label',
+    label_display == 'visually_hidden' ? 'visually-hidden',
+    label_display == 'inline' ? 'cst-field__label--inline',
+  ]|filter(x => x)
+%}
+
+{% if label_hidden %}
+  {% if multiple %}
+    <div{{ attributes.addClass('cst-field', 'cst-field--' ~ field_name|clean_class, 'cst-field--multiple') }}>
+      {% for item in items %}
+        <div{{ item.attributes.addClass('cst-field__item') }}>{{ item.content }}</div>
+      {% endfor %}
+    </div>
+  {% else %}
+    {% for item in items %}
+      <div{{ attributes.addClass('cst-field', 'cst-field--' ~ field_name|clean_class) }}>
+        {{ item.content }}
+      </div>
+    {% endfor %}
+  {% endif %}
+{% else %}
+  <div{{ attributes.addClass('cst-field', 'cst-field--' ~ field_name|clean_class, label_display == 'inline' ? 'cst-field--inline') }}>
+    <div{{ title_attributes.addClass(title_classes) }}>{{ label }}</div>
+    {% if multiple %}
+      <div class="cst-field__items">
+    {% endif %}
+    {% for item in items %}
+      <div{{ item.attributes.addClass('cst-field__item') }}>{{ item.content }}</div>
+    {% endfor %}
+    {% if multiple %}
+      </div>
+    {% endif %}
+  </div>
+{% endif %}

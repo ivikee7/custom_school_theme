@@ -1,0 +1,97 @@
+custom_school_theme.settings:
+  type: theme_settings
+  label: 'Custom School Theme settings'
+  mapping:
+    show_top_bar:
+      type: boolean
+      label: 'Show top bar region'
+    show_breadcrumbs:
+      type: boolean
+      label: 'Show breadcrumbs'
+    sticky_header:
+      type: boolean
+      label: 'Sticky header'
+    content_density:
+      type: string
+      label: 'Content density'
+    header_variant:
+      type: string
+      label: 'Header visual variant'
+    container_width:
+      type: integer
+      label: 'Container width'
+    border_radius:
+      type: integer
+      label: 'Border radius'
+    school_tagline:
+      type: text
+      label: 'School tagline'
+    announcement_text:
+      type: text
+      label: 'Top bar announcement'
+    announcement_priority:
+      type: integer
+      label: 'Announcement priority'
+    footer_note:
+      type: text
+      label: 'Footer note'
+    highlight_features:
+      type: sequence
+      label: 'Highlighted features'
+      sequence:
+        type: string
+        label: 'Feature key'
+    contact_email:
+      type: email
+      label: 'Contact email'
+    contact_phone:
+      type: string
+      label: 'Contact phone'
+    admissions_url:
+      type: uri
+      label: 'Admissions URL'
+    admissions_deadline:
+      type: string
+      label: 'Admissions deadline'
+    cta_label:
+      type: string
+      label: 'Admissions button label'
+    brand_color:
+      type: string
+      label: 'Brand color'
+    brand_soft_color:
+      type: string
+      label: 'Brand soft color'
+    accent_color:
+      type: string
+      label: 'Accent color'
+    accent_strong_color:
+      type: string
+      label: 'Accent strong color'
+    background_color:
+      type: string
+      label: 'Background color'
+    surface_color:
+      type: string
+      label: 'Surface color'
+    text_color:
+      type: string
+      label: 'Text color'
+    muted_color:
+      type: string
+      label: 'Muted text color'
+    border_color:
+      type: string
+      label: 'Border color'
+    footer_bg_color:
+      type: string
+      label: 'Footer background color'
+    footer_text_color:
+      type: string
+      label: 'Footer text color'
+    external_links_new_tab:
+      type: boolean
+      label: 'Open external links in new tab'
+    custom_css_class:
+      type: string
+      label: 'Custom body class'

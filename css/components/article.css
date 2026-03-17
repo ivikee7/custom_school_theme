@@ -1,0 +1,199 @@
+/* =============================================================================
+   Node full article and node teaser (card) view modes
+   ============================================================================= */
+
+/* ── Full article ── */
+.cst-article {
+  max-width: 72ch;
+  margin-inline: auto;
+}
+
+.cst-article__title {
+  margin: 0 0 0.5rem;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--color-text);
+}
+
+.cst-article__meta {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+.cst-article__author::before {
+  content: "By ";
+}
+
+.cst-article__hero {
+  margin-bottom: 1.5rem;
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.cst-article__hero img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.cst-article__body {
+  line-height: 1.75;
+  color: var(--color-text);
+}
+
+.cst-article__body h2,
+.cst-article__body h3,
+.cst-article__body h4 {
+  margin: 1.75rem 0 0.5rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.cst-article__body p {
+  margin: 0 0 1rem;
+}
+
+.cst-article__body ul,
+.cst-article__body ol {
+  margin: 0 0 1rem;
+  padding-left: 1.5rem;
+}
+
+.cst-article__body blockquote {
+  margin: 1.5rem 0;
+  padding: 1rem 1.5rem;
+  border-left: 4px solid var(--color-accent);
+  background: #fffbeb;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  font-style: italic;
+  color: var(--color-muted);
+}
+
+.cst-article__body pre {
+  background: var(--color-brand);
+  color: #e2e8f0;
+  padding: 1.25rem 1.5rem;
+  border-radius: var(--radius);
+  overflow-x: auto;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  margin: 1.25rem 0;
+}
+
+.cst-article__body code {
+  background: #f1f5f9;
+  border-radius: 4px;
+  padding: 0.15em 0.4em;
+  font-size: 0.875em;
+}
+
+.cst-article__body pre code {
+  background: transparent;
+  padding: 0;
+}
+
+.cst-article__body img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+.cst-article__body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.25rem 0;
+}
+
+.cst-article__body th {
+  background: var(--color-brand);
+  color: #fff;
+  padding: 0.6rem 0.9rem;
+  text-align: left;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.cst-article__body td {
+  padding: 0.6rem 0.9rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.cst-article__body tr:nth-child(even) td {
+  background: var(--color-bg);
+}
+
+/* ── Image field ── */
+.cst-image {
+  margin: 0;
+  line-height: 0;
+}
+
+.cst-image img {
+  max-width: 100%;
+  height: auto;
+  border-radius: calc(var(--radius) / 2);
+  display: block;
+}
+
+/* ── Body / text field ── */
+.cst-body {
+  line-height: 1.75;
+}
+
+.cst-body p:last-child {
+  margin-bottom: 0;
+}
+
+/* ── Generic field ── */
+.cst-field {
+  margin-bottom: 0.75rem;
+}
+
+.cst-field__label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-muted);
+  margin-bottom: 0.25rem;
+}
+
+.cst-field--inline {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.cst-field--inline .cst-field__label {
+  flex-shrink: 0;
+  margin-bottom: 0;
+}
+
+.cst-field__item {
+  color: var(--color-text);
+}
+
+/* ── Taxonomy term ── */
+.cst-taxonomy__name {
+  margin: 0 0 0.5rem;
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.cst-taxonomy__description {
+  color: var(--color-muted);
+  margin-bottom: 1.5rem;
+  font-size: 0.95rem;
+  max-width: 60ch;
+}
+
+/* ── img global ── */
+.cst-img {
+  max-width: 100%;
+  height: auto;
+}

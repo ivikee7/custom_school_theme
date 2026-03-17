@@ -1,0 +1,41 @@
+{#
+/**
+ * @file
+ * Custom School Theme: Taxonomy term page.
+ *
+ * Available variables:
+ * - url: canonical term URL.
+ * - name: term name.
+ * - content: rendered fields including description.
+ * - attributes: wrapper attributes.
+ * - term.id / term.bundle / term.name.
+ * - view_mode.
+ */
+#}
+{%
+  set classes = [
+    'cst-taxonomy',
+    'taxonomy-term',
+    'taxonomy-term--' ~ term.bundle|clean_class,
+    'taxonomy-term--view-mode-' ~ view_mode|clean_class,
+  ]
+%}
+<div{{ attributes.addClass(classes) }}>
+  {{ title_prefix }}
+  {% if name and view_mode != 'full' %}
+    <h2 class="cst-taxonomy__name">
+      <a href="{{ url }}">{{ name }}</a>
+    </h2>
+  {% endif %}
+  {{ title_suffix }}
+
+  {% if content.description is not empty %}
+    <div class="cst-taxonomy__description">
+      {{ content.description }}
+    </div>
+  {% endif %}
+
+  <div class="cst-taxonomy__content">
+    {{ content|without('description') }}
+  </div>
+</div>

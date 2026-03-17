@@ -1,0 +1,56 @@
+{#
+/**
+ * @file
+ * Custom School Theme: Comment.
+ *
+ * Available variables:
+ * - author: author name (linked or plain).
+ * - submitted: combined "By … on …" string.
+ * - user_picture: author avatar render array.
+ * - created / changed: formatted date strings.
+ * - title / permalink: comment title and permanent link.
+ * - content: rendered comment fields.
+ * - content_attributes / title_attributes.
+ * - status: "published", "unpublished", or "preview".
+ * - threaded: boolean.
+ * - parent: string for screen readers about parent comment.
+ * - new_indicator_timestamp: UNIX timestamp for JS new-marker.
+ */
+#}
+{%
+  set classes = [
+    'cst-comment',
+    'js-comment',
+    status == 'unpublished' ? 'cst-comment--unpublished',
+    status == 'preview' ? 'cst-comment--preview',
+  ]|filter(x => x)
+%}
+<article{{ attributes.addClass(classes) }}>
+  {# Hidden timestamp marker – JS replaces it with "new" badge #}
+  <mark class="hidden" data-comment-timestamp="{{ new_indicator_timestamp }}"></mark>
+
+  {% if submitted %}
+    <header class="cst-comment__header">
+      {% if user_picture %}
+        <div class="cst-comment__avatar">{{ user_picture }}</div>
+      {% endif %}
+      <div class="cst-comment__byline">
+        <span class="cst-comment__author">{{ author }}</span>
+        <span class="cst-comment__date">{{ created }}</span>
+      </div>
+      {% if parent %}
+        <p class="visually-hidden">{{ parent }}</p>
+      {% endif %}
+      <div class="cst-comment__permalink">{{ permalink }}</div>
+    </header>
+  {% endif %}
+
+  <div{{ content_attributes.addClass('cst-comment__body') }}>
+    {% if title %}
+      {{ title_prefix }}
+      <h3{{ title_attributes.addClass('cst-comment__title') }}>{{ title }}</h3>
+      {{ title_suffix }}
+    {% endif %}
+    {{ content }}
+  </div>
+</article>

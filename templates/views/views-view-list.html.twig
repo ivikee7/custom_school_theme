@@ -1,0 +1,27 @@
+{#
+/**
+ * @file
+ * Custom School Theme: Views list format (ul / ol).
+ *
+ * Available variables:
+ * - attributes: wrapper div attributes.
+ * - list.type: "ul" or "ol".
+ * - list.attributes: attributes for the list element.
+ * - rows[].attributes: per-row attributes.
+ * - rows[].content: per-row rendered content.
+ * - title: optional group heading.
+ */
+#}
+<div{{ attributes.addClass('cst-list-view') }}>
+  {% if title %}
+    <h3 class="cst-list-view__title">{{ title }}</h3>
+  {% endif %}
+
+  <{{ list.type }}{{ list.attributes.addClass('cst-list') }}>
+    {% for row in rows %}
+      <li{{ row.attributes.addClass('cst-list__item') }}>
+        {{- row.content -}}
+      </li>
+    {% endfor %}
+  </{{ list.type }}>
+</div>

@@ -1,0 +1,25 @@
+{% set classes = [
+  'node',
+  'node--type-' ~ node.bundle|clean_class,
+  view_mode ? 'node--view-mode-' ~ view_mode|clean_class,
+] %}
+<article{{ attributes.addClass(classes) }}>
+  {{ title_prefix }}
+  {% if not page %}
+    <h2{{ title_attributes.addClass('node-title') }}>
+      <a href="{{ url }}" rel="bookmark">{{ label }}</a>
+    </h2>
+  {% endif %}
+  {{ title_suffix }}
+
+  {% if display_submitted %}
+    <div class="node-meta">
+      <span>{{ author_name }}</span>
+      <span>{{ date }}</span>
+    </div>
+  {% endif %}
+
+  <div{{ content_attributes.addClass('node-content') }}>
+    {{ content }}
+  </div>
+</article>

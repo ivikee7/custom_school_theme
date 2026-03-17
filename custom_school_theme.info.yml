@@ -1,0 +1,24 @@
+name: Custom School Theme
+type: theme
+description: 'Drupal 11 custom school theme with responsive layout, configurable branding, and clean Twig templates.'
+package: Custom
+core_version_requirement: ^11
+base theme: false
+
+libraries:
+  - custom_school_theme/global-styling
+  - custom_school_theme/global-scripts
+
+regions:
+  top_bar: Top Bar
+  header: Header
+  primary_menu: Primary Menu
+  highlighted: Highlighted
+  breadcrumb: Breadcrumb
+  content: Content
+  sidebar_first: Sidebar First
+  sidebar_second: Sidebar Second
+  footer_first: Footer First
+  footer_second: Footer Second
+  footer_third: Footer Third
+  footer_bottom: Footer Bottom

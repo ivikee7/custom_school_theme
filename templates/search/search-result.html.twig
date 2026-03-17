@@ -1,0 +1,44 @@
+{#
+/**
+ * @file
+ * Custom School Theme: Single search result.
+ *
+ * Available variables:
+ * - url: result URL.
+ * - title: result title.
+ * - snippet: short excerpt.
+ * - info: combined meta string.
+ * - info_split.type / .user / .date / .comment.
+ * - plugin_id.
+ */
+#}
+<article class="cst-search-result">
+  {{ title_prefix }}
+  <h3{{ title_attributes.addClass('cst-search-result__title') }}>
+    <a href="{{ url }}" class="cst-search-result__link">{{ title }}</a>
+  </h3>
+  {{ title_suffix }}
+
+  {% if snippet %}
+    <p{{ content_attributes.addClass('cst-search-result__snippet') }}>{{ snippet }}</p>
+  {% endif %}
+
+  {% if info_split is not empty %}
+    <div class="cst-search-result__meta">
+      {% if info_split.date %}
+        <span class="cst-search-result__date">{{ info_split.date }}</span>
+      {% endif %}
+      {% if info_split.user %}
+        <span class="cst-search-result__author">{{ info_split.user }}</span>
+      {% endif %}
+      {% if info_split.comment %}
+        <span class="cst-search-result__comments">{{ info_split.comment }}</span>
+      {% endif %}
+      {% if info_split.type %}
+        <span class="cst-search-result__type">{{ info_split.type }}</span>
+      {% endif %}
+    </div>
+  {% elseif info %}
+    <p class="cst-search-result__info">{{ info }}</p>
+  {% endif %}
+</article>

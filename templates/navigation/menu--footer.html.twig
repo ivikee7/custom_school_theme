@@ -1,0 +1,19 @@
+{#
+/**
+ * @file
+ * Custom School Theme: Footer navigation menu.
+ *
+ * Renders footer links in a horizontal pill-style row.
+ */
+#}
+{% if items %}
+  <nav class="cst-footer-nav" aria-label="{{ 'Footer navigation'|t }}">
+    <ul class="cst-footer-nav__list">
+      {% for item in items %}
+        <li class="cst-footer-nav__item{{ item.in_active_trail ? ' is-active' : '' }}">
+          {{ link(item.title, item.url) }}
+        </li>
+      {% endfor %}
+    </ul>
+  </nav>
+{% endif %}

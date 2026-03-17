@@ -1,0 +1,81 @@
+{#
+/**
+ * @file
+ * Custom School Theme: Full pager.
+ *
+ * Available variables:
+ * - heading_id / pagination_heading_level.
+ * - items.first / .previous / .pages / .next / .last.
+ * - current: active page number.
+ * - ellipses.previous / .next.
+ */
+#}
+{% if items %}
+  <nav class="cst-pager" role="navigation" aria-labelledby="{{ heading_id }}">
+    <{{ pagination_heading_level }} id="{{ heading_id }}" class="visually-hidden">{{ 'Pagination'|t }}</{{ pagination_heading_level }}>
+    <ul class="cst-pager__list">
+
+      {% if items.first %}
+        <li class="cst-pager__item cst-pager__item--first">
+          <a href="{{ items.first.href }}" title="{{ 'Go to first page'|t }}"
+             {{ items.first.attributes|without('href', 'title') }}>
+            <span class="visually-hidden">{{ 'First page'|t }}</span>
+            <span aria-hidden="true">{{ items.first.text|default('«'|t) }}</span>
+          </a>
+        </li>
+      {% endif %}
+
+      {% if items.previous %}
+        <li class="cst-pager__item cst-pager__item--prev">
+          <a href="{{ items.previous.href }}" title="{{ 'Go to previous page'|t }}" rel="prev"
+             {{ items.previous.attributes|without('href', 'title', 'rel') }}>
+            <span class="visually-hidden">{{ 'Previous page'|t }}</span>
+            <span aria-hidden="true">{{ items.previous.text|default('‹'|t) }}</span>
+          </a>
+        </li>
+      {% endif %}
+
+      {% if ellipses.previous %}
+        <li class="cst-pager__item cst-pager__item--ellipsis" role="presentation">&hellip;</li>
+      {% endif %}
+
+      {% for key, item in items.pages %}
+        <li class="cst-pager__item{{ current == key ? ' is-active' : '' }}">
+          {% if current == key %}
+            <span aria-current="page" title="{{ 'Current page'|t }}">{{ key }}</span>
+          {% else %}
+            <a href="{{ item.href }}" title="{{ 'Go to page @key'|t({'@key': key}) }}"
+               {{ item.attributes|without('href', 'title') }}>
+              <span class="visually-hidden">{{ 'Page'|t }} </span>{{ key }}
+            </a>
+          {% endif %}
+        </li>
+      {% endfor %}
+
+      {% if ellipses.next %}
+        <li class="cst-pager__item cst-pager__item--ellipsis" role="presentation">&hellip;</li>
+      {% endif %}
+
+      {% if items.next %}
+        <li class="cst-pager__item cst-pager__item--next">
+          <a href="{{ items.next.href }}" title="{{ 'Go to next page'|t }}" rel="next"
+             {{ items.next.attributes|without('href', 'title', 'rel') }}>
+            <span class="visually-hidden">{{ 'Next page'|t }}</span>
+            <span aria-hidden="true">{{ items.next.text|default('›'|t) }}</span>
+          </a>
+        </li>
+      {% endif %}
+
+      {% if items.last %}
+        <li class="cst-pager__item cst-pager__item--last">
+          <a href="{{ items.last.href }}" title="{{ 'Go to last page'|t }}"
+             {{ items.last.attributes|without('href', 'title') }}>
+            <span class="visually-hidden">{{ 'Last page'|t }}</span>
+            <span aria-hidden="true">{{ items.last.text|default('»'|t) }}</span>
+          </a>
+        </li>
+      {% endif %}
+
+    </ul>
+  </nav>
+{% endif %}

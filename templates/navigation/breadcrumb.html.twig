@@ -1,0 +1,28 @@
+{#
+/**
+ * @file
+ * Custom School Theme: Breadcrumb trail.
+ *
+ * Available variables:
+ * - breadcrumb[n].url / .text: individual crumb items.
+ */
+#}
+{% if breadcrumb %}
+  <nav class="cst-breadcrumb" role="navigation" aria-labelledby="cst-breadcrumb-label">
+    <span id="cst-breadcrumb-label" class="visually-hidden">{{ 'Breadcrumb'|t }}</span>
+    <ol class="cst-breadcrumb__list">
+      {% for item in breadcrumb %}
+        <li class="cst-breadcrumb__item">
+          {% if item.url %}
+            <a href="{{ item.url }}" class="cst-breadcrumb__link">{{ item.text }}</a>
+          {% else %}
+            <span class="cst-breadcrumb__current" aria-current="page">{{ item.text }}</span>
+          {% endif %}
+          {% if not loop.last %}
+            <span class="cst-breadcrumb__sep" aria-hidden="true">/</span>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ol>
+  </nav>
+{% endif %}

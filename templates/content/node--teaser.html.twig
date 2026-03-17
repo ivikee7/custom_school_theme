@@ -1,0 +1,62 @@
+{#
+/**
+ * @file
+ * Custom School Theme: Node teaser (card) view mode.
+ *
+ * Used for listings / views. Renders as a styled card.
+ *
+ * Available variables:
+ * - node: the node entity with .bundle, .id, .label, .createdtime.
+ * - label: the title string.
+ * - url: the canonical node URL.
+ * - content: rendered fields (use content.field_foo or {{ content }}).
+ * - author_name / date: submission info.
+ * - display_submitted: boolean.
+ * - view_mode: "teaser".
+ * - attributes / title_attributes / content_attributes.
+ */
+#}
+{%
+  set classes = [
+    'cst-card',
+    'node',
+    'node--type-' ~ node.bundle|clean_class,
+    'node--view-mode-teaser',
+    node.isPromoted() ? 'node--promoted',
+    node.isSticky() ? 'node--sticky',
+    not node.isPublished() ? 'node--unpublished',
+  ]|filter(x => x)
+%}
+<article{{ attributes.addClass(classes) }}>
+  {{ title_prefix }}
+
+  {% if content.field_image is not empty %}
+    <div class="cst-card__image">
+      {{ content.field_image }}
+    </div>
+  {% endif %}
+
+  <div class="cst-card__body">
+    <h3{{ title_attributes.addClass('cst-card__title') }}>
+      <a href="{{ url }}" rel="bookmark">{{ label }}</a>
+    </h3>
+
+    {% if display_submitted %}
+      <div class="cst-card__meta">
+        <span class="cst-card__author">{{ author_name }}</span>
+        <span class="cst-card__date">{{ date }}</span>
+      </div>
+    {% endif %}
+
+    {% if content.body is not empty %}
+      <div{{ content_attributes.addClass('cst-card__summary') }}>
+        {{ content.body }}
+      </div>
+    {% endif %}
+
+    {{ content|without('field_image', 'body') }}
+
+    <a href="{{ url }}" class="cst-card__read-more">{{ 'Read more'|t }} <span>→</span></a>
+  </div>
+  {{ title_suffix }}
+</article>

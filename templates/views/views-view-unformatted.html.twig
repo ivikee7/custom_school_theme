@@ -1,0 +1,24 @@
+{#
+/**
+ * @file
+ * Custom School Theme: Views unformatted list — card grid.
+ *
+ * Used by default when no specific format is chosen.
+ * Wraps rows in a responsive card grid.
+ *
+ * Available variables:
+ * - title: optional group heading.
+ * - rows[n].content: rendered row content.
+ * - rows[n].attributes: per-row HTML attributes.
+ */
+#}
+{% if title %}
+  <h3 class="cst-cards__title">{{ title }}</h3>
+{% endif %}
+<div class="cst-cards">
+  {% for row in rows %}
+    <div{{ row.attributes.addClass('cst-card') }}>
+      {{ row.content }}
+    </div>
+  {% endfor %}
+</div>

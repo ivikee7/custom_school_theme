@@ -1,0 +1,71 @@
+{#
+/**
+ * @file
+ * Custom School Theme: Main views wrapper.
+ *
+ * Adds .cst-view wrapper with semantic header/footer and exposed filter styling.
+ */
+#}
+{%
+  set classes = [
+    'cst-view',
+    css_name ? 'cst-view--' ~ css_name|clean_class,
+    css_class,
+    dom_id ? 'js-view-dom-id-' ~ dom_id,
+  ]|filter(x => x)
+%}
+<div{{ attributes.addClass(classes) }}>
+
+  {{ title_prefix }}
+  {% if title %}
+    <h2 class="cst-view__title">{{ title }}</h2>
+  {% endif %}
+  {{ title_suffix }}
+
+  {% if header %}
+    <div class="cst-view__header">
+      {{ header }}
+    </div>
+  {% endif %}
+
+  {% if exposed %}
+    <div class="cst-view__filters">
+      {{ exposed }}
+    </div>
+  {% endif %}
+
+  {{ attachment_before }}
+
+  <div class="cst-view__content">
+    {% if rows %}
+      {{ rows }}
+    {% elseif empty %}
+      <div class="cst-view__empty">
+        {{ empty }}
+      </div>
+    {% endif %}
+  </div>
+
+  {% if pager %}
+    <div class="cst-view__pager">
+      {{ pager }}
+    </div>
+  {% endif %}
+
+  {{ attachment_after }}
+
+  {% if more %}
+    <div class="cst-view__more">
+      {{ more }}
+    </div>
+  {% endif %}
+
+  {% if footer %}
+    <div class="cst-view__footer">
+      {{ footer }}
+    </div>
+  {% endif %}
+
+  {{ feed_icons }}
+
+</div>

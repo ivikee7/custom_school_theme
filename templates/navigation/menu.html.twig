@@ -1,0 +1,48 @@
+{#
+/**
+ * @file
+ * Custom School Theme: Generic menu (covers footer, sidebar, etc.).
+ *
+ * Applies to any menu not matched by a more specific template.
+ * (menu--main.html.twig handles the primary navigation.)
+ *
+ * Available variables:
+ * - menu_name: machine name.
+ * - items[n].title / .url / .in_active_trail / .below / .attributes.
+ */
+#}
+{% import _self as menus %}
+
+{#
+  We call a macro so we can recurse into sub-menus cleanly.
+#}
+{{ menus.menu_links(items, attributes, 0) }}
+
+{% macro menu_links(items, attributes, menu_level) %}
+  {% import _self as menus %}
+  {% if items %}
+    {% if menu_level == 0 %}
+      <ul{{ attributes.addClass('cst-menu') }}>
+    {% else %}
+      <ul class="cst-menu__sub">
+    {% endif %}
+    {% for item in items %}
+      {%
+        set item_classes = [
+          'cst-menu__item',
+          item.is_expanded ? 'cst-menu__item--expanded',
+          item.is_collapsed ? 'cst-menu__item--collapsed',
+          item.in_active_trail ? 'cst-menu__item--active-trail',
+          item.below ? 'has-children',
+        ]|filter(x => x)
+      %}
+      <li{{ item.attributes.addClass(item_classes) }}>
+        {{ link(item.title, item.url) }}
+        {% if item.below %}
+          {{ menus.menu_links(item.below, attributes.removeClass('cst-menu'), menu_level + 1) }}
+        {% endif %}
+      </li>
+    {% endfor %}
+    </ul>
+  {% endif %}
+{% endmacro %}

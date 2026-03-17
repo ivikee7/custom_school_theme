@@ -1,0 +1,55 @@
+{#
+/**
+ * @file
+ * Custom School Theme: Views grid format (fixed columns).
+ *
+ * Available variables:
+ * - attributes: wrapper element attributes.
+ * - title: optional group title.
+ * - items: grid items. In horizontal alignment each item is a row
+ *   with row.content list of columns. In vertical alignment each
+ *   item is a column with column.content list of rows.
+ * - options.alignment: "horizontal" or "vertical".
+ * - options.columns: number of CSS columns.
+ * - options.row_class_default / options.col_class_default: booleans.
+ */
+#}
+{% set col_count = options.columns|default(3) %}
+{%
+  set classes = [
+    'cst-grid',
+    'cst-grid--fixed',
+    'cst-grid--cols-' ~ col_count,
+    options.alignment,
+  ]
+%}
+<div{{ attributes.addClass(classes) }}
+     style="--cst-cols: {{ col_count }}">
+  {% if title %}
+    <h3 class="cst-grid__title">{{ title }}</h3>
+  {% endif %}
+
+  <div class="cst-grid__inner">
+    {% if options.alignment == 'horizontal' %}
+      {% for row in items %}
+        <div class="cst-grid__row{{ options.row_class_default ? ' row-' ~ loop.index : '' }}">
+          {% for column in row.content %}
+            <div class="cst-grid__cell{{ options.col_class_default ? ' col-' ~ loop.index : '' }}">
+              {{- column.content -}}
+            </div>
+          {% endfor %}
+        </div>
+      {% endfor %}
+    {% else %}
+      {% for column in items %}
+        <div class="cst-grid__col{{ options.col_class_default ? ' col-' ~ loop.index : '' }}">
+          {% for row in column.content %}
+            <div class="cst-grid__cell{{ options.row_class_default ? ' row-' ~ loop.index : '' }}">
+              {{- row.content -}}
+            </div>
+          {% endfor %}
+        </div>
+      {% endfor %}
+    {% endif %}
+  </div>
+</div>

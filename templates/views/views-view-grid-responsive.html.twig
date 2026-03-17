@@ -1,0 +1,43 @@
+{#
+/**
+ * @file
+ * Custom School Theme: Views responsive grid format.
+ *
+ * Renders items in a CSS-variable-driven auto-fill grid.
+ * Each item spans one cell. The number of columns adapts
+ * automatically via CSS clamp / auto-fill.
+ *
+ * Available variables:
+ * - attributes: wrapper element attributes.
+ * - title: optional group title.
+ * - items: list of grid items (each has .content).
+ * - options.alignment: "horizontal" or "vertical".
+ * - options.columns: requested column count (1-12).
+ */
+#}
+{% set col_count = options.columns|default(3) %}
+<div{{ attributes.addClass('cst-grid', 'cst-grid--cols-' ~ col_count, 'cst-grid--responsive') }}>
+  {% if title %}
+    <h3 class="cst-grid__title">{{ title }}</h3>
+  {% endif %}
+
+  <div class="cst-grid__inner" style="--cst-cols: {{ col_count }}">
+    {% if options.alignment == 'horizontal' %}
+      {% for row in items %}
+        {% for column in row.content %}
+          <div class="cst-grid__cell">
+            {{- column.content -}}
+          </div>
+        {% endfor %}
+      {% endfor %}
+    {% else %}
+      {% for column in items %}
+        {% for row in column.content %}
+          <div class="cst-grid__cell">
+            {{- row.content -}}
+          </div>
+        {% endfor %}
+      {% endfor %}
+    {% endif %}
+  </div>
+</div>

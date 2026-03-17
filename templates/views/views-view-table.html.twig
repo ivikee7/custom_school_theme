@@ -1,0 +1,110 @@
+{#
+/**
+ * @file
+ * Custom School Theme: Views table format.
+ *
+ * Full-featured responsive table with sortable headers, caption,
+ * sticky header support, and mobile card-flip fallback via CSS.
+ *
+ * Available variables:
+ * - attributes: <table> element attributes.
+ * - title / caption: table caption text.
+ * - caption_needed: show <caption>?
+ * - summary_element / accessibility_summary: screen-reader summary.
+ * - header[key].attributes, .content, .url, .sort_indicator,
+ *   .wrapper_element, .default_classes, .title.
+ * - rows[n].attributes, .columns[key].attributes, .content,
+ *   .wrapper_element, .default_classes, .fields[].
+ * - responsive: boolean – wrap in horizontal scroll container.
+ * - sticky: boolean – sticky <thead>.
+ */
+#}
+{%
+  set table_classes = [
+    'cst-table',
+    'cols-' ~ header|length,
+    responsive ? 'cst-table--responsive',
+    sticky ? 'cst-table--sticky',
+  ]|filter(x => x)
+%}
+
+<div class="cst-table-wrapper{{ responsive ? ' cst-table-wrapper--scroll' : '' }}">
+  <table{{ attributes.addClass(table_classes) }}>
+
+    {% if caption_needed %}
+      <caption class="cst-table__caption">
+        {{ caption ?: title }}
+        {% if summary_element is not empty %}
+          {{ summary_element }}
+        {% endif %}
+      </caption>
+    {% endif %}
+
+    {% if header %}
+      <thead class="cst-table__head">
+        <tr>
+          {% for key, column in header %}
+            {% if column.default_classes %}
+              {%
+                set col_classes = [
+                  'views-field',
+                  'views-field-' ~ fields[key],
+                ]
+              %}
+            {% endif %}
+            <th{{ column.attributes.addClass(col_classes ?? []).setAttribute('scope', 'col') }}>
+              {%- if column.wrapper_element -%}
+                <{{ column.wrapper_element }}>
+                  {%- if column.url -%}
+                    <a href="{{ column.url }}" title="{{ column.title }}" class="cst-table__sort-link" rel="nofollow">
+                      {{ column.content }}{{ column.sort_indicator }}
+                    </a>
+                  {%- else -%}
+                    {{ column.content }}{{ column.sort_indicator }}
+                  {%- endif -%}
+                </{{ column.wrapper_element }}>
+              {%- else -%}
+                {%- if column.url -%}
+                  <a href="{{ column.url }}" title="{{ column.title }}" class="cst-table__sort-link" rel="nofollow">
+                    {{ column.content }}{{ column.sort_indicator }}
+                  </a>
+                {%- else -%}
+                  {{- column.content }}{{ column.sort_indicator -}}
+                {%- endif -%}
+              {%- endif -%}
+            </th>
+          {% endfor %}
+        </tr>
+      </thead>
+    {% endif %}
+
+    <tbody class="cst-table__body">
+      {% for row in rows %}
+        <tr{{ row.attributes.addClass('cst-table__row') }}>
+          {% for key, column in row.columns %}
+            {% if column.default_classes %}
+              {% set col_classes = ['views-field'] %}
+              {% for field in column.fields %}
+                {% set col_classes = col_classes|merge(['views-field-' ~ field]) %}
+              {% endfor %}
+            {% endif %}
+            <td{{ column.attributes.addClass(col_classes ?? []) }}>
+              {%- if column.wrapper_element -%}
+                <{{ column.wrapper_element }}>
+                  {% for content in column.content %}
+                    {{ content.separator }}{{ content.field_output }}
+                  {% endfor %}
+                </{{ column.wrapper_element }}>
+              {%- else -%}
+                {% for content in column.content %}
+                  {{- content.separator }}{{ content.field_output -}}
+                {% endfor %}
+              {%- endif %}
+            </td>
+          {% endfor %}
+        </tr>
+      {% endfor %}
+    </tbody>
+
+  </table>
+</div>

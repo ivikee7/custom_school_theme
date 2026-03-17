@@ -1,0 +1,20 @@
+custom_school_theme.mobile:
+  label: Mobile
+  mediaQuery: 'all and (min-width: 0px)'
+  weight: 0
+  multipliers:
+    - 1x
+
+custom_school_theme.tablet:
+  label: Tablet
+  mediaQuery: 'all and (min-width: 48rem)'
+  weight: 1
+  multipliers:
+    - 1x
+
+custom_school_theme.desktop:
+  label: Desktop
+  mediaQuery: 'all and (min-width: 75rem)'
+  weight: 2
+  multipliers:
+    - 1x
