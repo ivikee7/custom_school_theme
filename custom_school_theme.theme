@@ -58,20 +58,19 @@ function custom_school_theme_preprocess_html(array &$variables): void {
 function custom_school_theme_preprocess_page(array &$variables): void {
   $variables['show_top_bar'] = custom_school_theme_setting_bool('show_top_bar', TRUE);
   $variables['show_breadcrumbs'] = custom_school_theme_setting_bool('show_breadcrumbs', TRUE);
-  $variables['school_tagline'] = (string) theme_get_setting('school_tagline');
-  $variables['announcement_text'] = (string) theme_get_setting('announcement_text');
-  $variables['footer_note'] = (string) theme_get_setting('footer_note');
-  $variables['contact_email'] = (string) theme_get_setting('contact_email');
-  $variables['contact_phone'] = (string) theme_get_setting('contact_phone');
-  $variables['admissions_url'] = (string) theme_get_setting('admissions_url');
-  $variables['admissions_deadline'] = (string) theme_get_setting('admissions_deadline');
-  $variables['cta_label'] = trim((string) theme_get_setting('cta_label'));
-  if ($variables['cta_label'] === '') {
-    $variables['cta_label'] = (string) t('Apply now');
-  }
-
-  $variables['announcement_priority'] = custom_school_theme_setting_int('announcement_priority', 0, -10, 10);
-  $variables['highlight_features'] = custom_school_theme_selected_feature_labels();
+  $variables['contact_email'] = trim((string) theme_get_setting('contact_email'));
+  $variables['contact_phone'] = trim((string) theme_get_setting('contact_phone'));
+  $variables['contact_address'] = trim((string) theme_get_setting('contact_address'));
+  $social_links = [
+    'facebook' => trim((string) theme_get_setting('social_facebook')),
+    'instagram' => trim((string) theme_get_setting('social_instagram')),
+    'x' => trim((string) theme_get_setting('social_x')),
+    'youtube' => trim((string) theme_get_setting('social_youtube')),
+    'linkedin' => trim((string) theme_get_setting('social_linkedin')),
+  ];
+  $variables['social_links'] = array_filter($social_links, static fn(string $url): bool => $url !== '');
+  $variables['footer_copyright'] = (string) theme_get_setting('footer_copyright');
+  $variables['footer_description'] = (string) theme_get_setting('footer_description');
 }
 
 /**
@@ -230,83 +229,88 @@ function custom_school_theme_form_system_theme_settings_alter(array &$form, Form
     '#step' => 1,
   ];
 
-  $form['custom_school_theme']['content'] = [
+  $form['custom_school_theme']['contact_info'] = [
     '#type' => 'details',
-    '#title' => t('Content and messaging'),
+    '#title' => t('Contact info'),
     '#open' => FALSE,
   ];
 
-  $form['custom_school_theme']['content']['school_tagline'] = [
-    '#type' => 'textfield',
-    '#title' => t('School tagline'),
-    '#default_value' => theme_get_setting('school_tagline'),
-    '#maxlength' => 160,
-  ];
-
-  $form['custom_school_theme']['content']['announcement_text'] = [
-    '#type' => 'textarea',
-    '#title' => t('Top bar announcement'),
-    '#default_value' => theme_get_setting('announcement_text'),
-    '#rows' => 2,
-  ];
-
-  $form['custom_school_theme']['content']['announcement_priority'] = [
-    '#type' => 'weight',
-    '#title' => t('Announcement priority'),
-    '#default_value' => custom_school_theme_setting_int('announcement_priority', 0, -10, 10),
-    '#description' => t('Higher values indicate a stronger emphasis in the top bar.'),
-  ];
-
-  $form['custom_school_theme']['content']['footer_note'] = [
-    '#type' => 'textfield',
-    '#title' => t('Footer note'),
-    '#default_value' => theme_get_setting('footer_note'),
-    '#maxlength' => 255,
-  ];
-
-  $form['custom_school_theme']['content']['highlight_features'] = [
-    '#type' => 'checkboxes',
-    '#title' => t('Highlighted feature chips'),
-    '#options' => custom_school_theme_feature_options(),
-    '#default_value' => custom_school_theme_checkbox_setting_values('highlight_features'),
-    '#description' => t('Selected features are rendered as highlighted chips on the page.'),
-  ];
-
-  $form['custom_school_theme']['contact'] = [
-    '#type' => 'details',
-    '#title' => t('Admissions and contact'),
-    '#open' => FALSE,
-  ];
-
-  $form['custom_school_theme']['contact']['contact_email'] = [
+  $form['custom_school_theme']['contact_info']['contact_email'] = [
     '#type' => 'email',
     '#title' => t('Contact email'),
     '#default_value' => theme_get_setting('contact_email'),
   ];
 
-  $form['custom_school_theme']['contact']['contact_phone'] = [
+  $form['custom_school_theme']['contact_info']['contact_phone'] = [
     '#type' => 'tel',
     '#title' => t('Contact phone'),
-    '#default_value' => theme_get_setting('contact_phone'),
+    '#default_value' => (string) theme_get_setting('contact_phone'),
   ];
 
-  $form['custom_school_theme']['contact']['admissions_url'] = [
+  $form['custom_school_theme']['contact_info']['contact_address'] = [
+    '#type' => 'textarea',
+    '#title' => t('Contact address'),
+    '#default_value' => (string) theme_get_setting('contact_address'),
+    '#rows' => 2,
+  ];
+
+  $form['custom_school_theme']['social_media'] = [
+    '#type' => 'details',
+    '#title' => t('Social media'),
+    '#open' => FALSE,
+  ];
+
+  $form['custom_school_theme']['social_media']['social_facebook'] = [
     '#type' => 'url',
-    '#title' => t('Admissions URL'),
-    '#default_value' => theme_get_setting('admissions_url'),
+    '#title' => t('Facebook URL'),
+    '#default_value' => (string) theme_get_setting('social_facebook'),
   ];
 
-  $form['custom_school_theme']['contact']['admissions_deadline'] = [
-    '#type' => 'date',
-    '#title' => t('Admissions deadline'),
-    '#default_value' => theme_get_setting('admissions_deadline'),
+  $form['custom_school_theme']['social_media']['social_instagram'] = [
+    '#type' => 'url',
+    '#title' => t('Instagram URL'),
+    '#default_value' => (string) theme_get_setting('social_instagram'),
   ];
 
-  $form['custom_school_theme']['contact']['cta_label'] = [
+  $form['custom_school_theme']['social_media']['social_x'] = [
+    '#type' => 'url',
+    '#title' => t('X (Twitter) URL'),
+    '#default_value' => (string) theme_get_setting('social_x'),
+  ];
+
+  $form['custom_school_theme']['social_media']['social_youtube'] = [
+    '#type' => 'url',
+    '#title' => t('YouTube URL'),
+    '#default_value' => (string) theme_get_setting('social_youtube'),
+  ];
+
+  $form['custom_school_theme']['social_media']['social_linkedin'] = [
+    '#type' => 'url',
+    '#title' => t('LinkedIn URL'),
+    '#default_value' => (string) theme_get_setting('social_linkedin'),
+    '#description' => t('These links are rendered as icon-only buttons in the header.'),
+  ];
+
+  $form['custom_school_theme']['footer'] = [
+    '#type' => 'details',
+    '#title' => t('Footer content'),
+    '#open' => FALSE,
+  ];
+
+  $form['custom_school_theme']['footer']['footer_copyright'] = [
     '#type' => 'textfield',
-    '#title' => t('Admissions button label'),
-    '#default_value' => (string) (theme_get_setting('cta_label') ?? 'Apply now'),
-    '#maxlength' => 40,
+    '#title' => t('Footer copyright text'),
+    '#default_value' => (string) theme_get_setting('footer_copyright'),
+    '#maxlength' => 255,
+    '#description' => t('Plain copyright text shown in footer bar 1 when no block is placed there.'),
+  ];
+
+  $form['custom_school_theme']['footer']['footer_description'] = [
+    '#type' => 'textarea',
+    '#title' => t('Footer description text'),
+    '#default_value' => (string) theme_get_setting('footer_description'),
+    '#rows' => 2,
+    '#description' => t('Plain text, links, or a short description shown in footer bar 2 when no block is placed there.'),
   ];
 
   $form['custom_school_theme']['palette'] = [
@@ -401,76 +405,6 @@ function custom_school_theme_form_system_theme_settings_alter(array &$form, Form
     '#maxlength' => 64,
   ];
 
-  $form['#submit'][] = 'custom_school_theme_theme_settings_submit';
-}
-
-/**
- * Submit callback for theme settings.
- */
-function custom_school_theme_theme_settings_submit(array &$form, FormStateInterface $form_state): void {
-  $allowed_features = array_keys(custom_school_theme_feature_options());
-  $selected_features = array_values(array_filter((array) $form_state->getValue('highlight_features')));
-  $selected_features = array_map('strval', $selected_features);
-
-  // Persist only allowed keys as a clean sequence.
-  $form_state->setValue('highlight_features', array_values(array_intersect($allowed_features, $selected_features)));
-}
-
-/**
- * Returns selectable feature labels.
- *
- * @return array<string, \Drupal\Core\StringTranslation\TranslatableMarkup>
- *   Feature labels keyed by machine name.
- */
-function custom_school_theme_feature_options(): array {
-  return [
-    'stem_labs' => t('STEM labs'),
-    'sports_academy' => t('Sports academy'),
-    'creative_arts' => t('Creative arts'),
-    'career_counseling' => t('Career counseling'),
-    'safe_transport' => t('Safe transport'),
-  ];
-}
-
-/**
- * Returns selected feature labels for template output.
- *
- * @return string[]
- *   Human-readable feature labels.
- */
-function custom_school_theme_selected_feature_labels(): array {
-  $labels = [];
-  $options = custom_school_theme_feature_options();
-
-  foreach (custom_school_theme_checkbox_setting_values('highlight_features') as $feature_key) {
-    if (isset($options[$feature_key])) {
-      $labels[] = (string) $options[$feature_key];
-    }
-  }
-
-  return $labels;
-}
-
-/**
- * Normalizes a checkbox setting into a compact string list.
- *
- * @return string[]
- *   Selected option keys.
- */
-function custom_school_theme_checkbox_setting_values(string $setting_name): array {
-  $value = theme_get_setting($setting_name);
-  if (!is_array($value)) {
-    return [];
-  }
-
-  $selected = [];
-  foreach ($value as $item) {
-    if (is_string($item) && $item !== '') {
-      $selected[] = $item;
-    }
-  }
-
-  return array_values(array_unique($selected));
 }
 
 /**

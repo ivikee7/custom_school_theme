@@ -1,0 +1,552 @@
+@import "tailwindcss";
+
+/* class-based dark mode: toggle `dark` class on <html> */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@source "../templates/**/*.twig";
+@source "../js/**/*.js";
+
+@theme {
+  --font-sans: "Manrope", "Segoe UI", "Roboto", "Helvetica", "Arial", sans-serif;
+}
+
+@layer base {
+  body.custom-school-theme {
+    @apply bg-slate-50 font-sans text-slate-900 antialiased;
+  }
+
+  body.custom-school-theme .layout-container {
+    @apply min-h-screen;
+  }
+
+  body.custom-school-theme .layout-container h1,
+  body.custom-school-theme .layout-container h2,
+  body.custom-school-theme .layout-container h3,
+  body.custom-school-theme .layout-container h4 {
+    @apply tracking-tight text-slate-900;
+  }
+
+  body.custom-school-theme .layout-container p {
+    @apply leading-relaxed;
+  }
+
+  body.custom-school-theme .layout-container a {
+    @apply text-inherit transition-colors duration-200;
+  }
+
+  body.custom-school-theme .layout-container img {
+    @apply h-auto max-w-full;
+  }
+}
+
+@layer components {
+  body.custom-school-theme .layout-container .skip-link {
+    @apply absolute -top-12 left-0 z-[1000] rounded-br-lg bg-amber-400 px-3 py-2 text-sm font-bold text-slate-900;
+  }
+
+  body.custom-school-theme .layout-container .skip-link:focus {
+    @apply top-0;
+  }
+
+  body.custom-school-theme .layout-container .region {
+    @apply grid gap-4;
+  }
+
+  body.custom-school-theme .layout-container .block {
+    @apply rounded-2xl border border-slate-200 bg-white p-4 shadow-sm;
+  }
+
+  body.custom-school-theme .layout-container .block-title {
+    @apply mb-2 text-base font-bold text-slate-900;
+  }
+
+  body.custom-school-theme .layout-container .node {
+    @apply rounded-2xl border border-slate-200 bg-white p-5 shadow-sm;
+  }
+
+  body.custom-school-theme .layout-container .node + .node {
+    @apply mt-4;
+  }
+
+  body.custom-school-theme .layout-container .node-title {
+    @apply text-xl font-bold;
+  }
+
+  body.custom-school-theme .layout-container .node-title a {
+    @apply no-underline;
+  }
+
+  body.custom-school-theme .layout-container .node-meta {
+    @apply mb-3 flex flex-wrap gap-3 text-xs font-medium uppercase tracking-wide text-slate-500;
+  }
+
+  body.custom-school-theme .layout-container .node-content {
+    @apply max-w-none text-base leading-7 text-slate-700;
+  }
+
+  body.custom-school-theme .layout-container .view-unformatted {
+    @apply grid gap-4;
+  }
+
+  body.custom-school-theme .layout-container .view-row {
+    @apply rounded-2xl border border-slate-200 bg-white p-4 shadow-sm;
+  }
+
+  body.custom-school-theme .layout-container table {
+    @apply w-full border-collapse overflow-hidden rounded-2xl border border-slate-200;
+  }
+
+  body.custom-school-theme .layout-container th {
+    @apply bg-slate-900 px-4 py-3 text-left text-xs font-bold uppercase tracking-wide text-white;
+  }
+
+  body.custom-school-theme .layout-container td {
+    @apply border-t border-slate-200 px-4 py-3 text-sm text-slate-700;
+  }
+
+  body.custom-school-theme .layout-container ul:not([class]) {
+    @apply list-disc pl-5;
+  }
+
+  body.custom-school-theme .layout-container ol:not([class]) {
+    @apply list-decimal pl-5;
+  }
+
+  body.custom-school-theme .layout-container input[type='text'],
+  body.custom-school-theme .layout-container input[type='email'],
+  body.custom-school-theme .layout-container input[type='tel'],
+  body.custom-school-theme .layout-container input[type='url'],
+  body.custom-school-theme .layout-container input[type='search'],
+  body.custom-school-theme .layout-container input[type='number'],
+  body.custom-school-theme .layout-container input[type='date'],
+  body.custom-school-theme .layout-container select,
+  body.custom-school-theme .layout-container textarea {
+    @apply w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 shadow-sm outline-none ring-0 transition focus:border-[#0C3D91] focus:ring-2 focus:ring-[#0C3D91]/20;
+  }
+
+  body.custom-school-theme .layout-container button,
+  body.custom-school-theme .layout-container .button,
+  body.custom-school-theme .layout-container input[type='submit'] {
+    @apply inline-flex items-center rounded-full bg-[#0C3D91] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#0A2F6F];
+  }
+
+  body.custom-school-theme .layout-container .pager,
+  body.custom-school-theme .layout-container .cst-pager {
+    @apply flex justify-center;
+  }
+
+  body.custom-school-theme .layout-container .pager__items,
+  body.custom-school-theme .layout-container .cst-pager__list {
+    @apply m-0 flex list-none flex-wrap items-center gap-2 p-0;
+  }
+
+  body.custom-school-theme .layout-container .pager__item a,
+  body.custom-school-theme .layout-container .cst-pager__item a,
+  body.custom-school-theme .layout-container .cst-pager__item span {
+    @apply inline-flex h-9 min-w-9 items-center justify-center rounded-full border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-700 no-underline transition hover:bg-slate-100;
+  }
+
+  body.custom-school-theme .layout-container .pager__item.is-active a,
+  body.custom-school-theme .layout-container .cst-pager__item.is-active a,
+  body.custom-school-theme .layout-container .cst-pager__item.is-active span {
+    @apply border-[#0C3D91] bg-[#0C3D91] text-white;
+  }
+
+  body.custom-school-theme .layout-container .cst-view {
+    @apply space-y-5;
+  }
+
+  body.custom-school-theme .layout-container .cst-view__title {
+    @apply text-2xl font-extrabold text-slate-900;
+  }
+
+  body.custom-school-theme .layout-container .cst-view__filters {
+    @apply rounded-2xl border border-slate-200 bg-white p-4 shadow-sm;
+  }
+
+  body.custom-school-theme .layout-container .cst-view__empty {
+    @apply rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center text-sm font-medium text-slate-500;
+  }
+
+  body.custom-school-theme .layout-container .cst-cards {
+    @apply grid gap-4 sm:grid-cols-2 xl:grid-cols-3;
+  }
+
+  body.custom-school-theme .layout-container .cst-card {
+    @apply overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md;
+  }
+
+  body.custom-school-theme .layout-container .cst-card__body {
+    @apply p-4;
+  }
+
+  body.custom-school-theme .layout-container .cst-card__title {
+    @apply text-lg font-bold text-slate-900;
+  }
+
+  body.custom-school-theme .layout-container .cst-card__meta {
+    @apply mt-2 flex flex-wrap gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500;
+  }
+
+  body.custom-school-theme .layout-container .cst-card__summary {
+    @apply mt-3 text-sm text-slate-600;
+  }
+
+  body.custom-school-theme .layout-container .cst-card__read-more {
+    @apply mt-4 inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-slate-700 no-underline transition hover:bg-slate-200;
+  }
+
+  body.custom-school-theme .layout-container .cst-grid__inner {
+    @apply grid gap-4 sm:grid-cols-2 xl:grid-cols-3;
+  }
+
+  body.custom-school-theme .layout-container .cst-grid__cell {
+    @apply rounded-2xl border border-slate-200 bg-white p-4 shadow-sm;
+  }
+
+  body.custom-school-theme .layout-container .cst-table-wrapper,
+  body.custom-school-theme .layout-container .cst-table-wrapper--scroll {
+    @apply overflow-x-auto rounded-2xl border border-slate-200;
+  }
+
+  body.custom-school-theme .layout-container .cst-table {
+    @apply w-full border-collapse;
+  }
+
+  body.custom-school-theme .layout-container .cst-table__head th {
+    @apply bg-[#041B43] px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-white;
+  }
+
+  body.custom-school-theme .layout-container .cst-table td {
+    @apply border-t border-slate-200 px-4 py-3 text-sm text-slate-700;
+  }
+
+  body.custom-school-theme .layout-container .cst-breadcrumb {
+    @apply text-xs font-semibold uppercase tracking-wide text-slate-500;
+  }
+
+  body.custom-school-theme .layout-container .cst-breadcrumb__list {
+    @apply m-0 flex list-none flex-wrap items-center gap-1 p-0;
+  }
+
+  body.custom-school-theme .layout-container .cst-breadcrumb__item {
+    @apply flex items-center gap-1;
+  }
+
+  body.custom-school-theme .layout-container .cst-breadcrumb__current {
+    @apply text-slate-800;
+  }
+
+  body.custom-school-theme .layout-container .cst-message {
+    @apply mb-3 flex gap-3 rounded-2xl border p-4 text-sm;
+  }
+
+  body.custom-school-theme .layout-container .cst-message--status {
+    @apply border-emerald-200 bg-emerald-50 text-emerald-800;
+  }
+
+  body.custom-school-theme .layout-container .cst-message--warning {
+    @apply border-amber-200 bg-amber-50 text-amber-800;
+  }
+
+  body.custom-school-theme .layout-container .cst-message--error {
+    @apply border-rose-200 bg-rose-50 text-rose-800;
+  }
+
+  body.custom-school-theme .layout-container .cst-comment,
+  body.custom-school-theme .layout-container .cst-search-result {
+    @apply rounded-2xl border border-slate-200 bg-white p-4 shadow-sm;
+  }
+
+  body.custom-school-theme .layout-container .cst-comment + .cst-comment,
+  body.custom-school-theme .layout-container .cst-search-result + .cst-search-result {
+    @apply mt-3;
+  }
+
+  body.custom-school-theme .layout-container .cst-comment__title,
+  body.custom-school-theme .layout-container .cst-search-result__title {
+    @apply text-lg font-bold text-slate-900;
+  }
+
+  body.custom-school-theme .layout-container .cst-comment__meta,
+  body.custom-school-theme .layout-container .cst-search-result__meta {
+    @apply text-xs font-semibold uppercase tracking-wide text-slate-500;
+  }
+
+  body.custom-school-theme .layout-container .cst-field {
+    @apply mb-3;
+  }
+
+  body.custom-school-theme .layout-container .cst-field__label {
+    @apply mb-1 text-xs font-bold uppercase tracking-wide text-slate-500;
+  }
+
+  body.custom-school-theme .layout-container .cst-taxonomy__name {
+    @apply text-2xl font-extrabold text-slate-900;
+  }
+
+  body.custom-school-theme .layout-container .cst-taxonomy__description {
+    @apply mt-2 text-sm text-slate-600;
+  }
+
+  /* ── Top-bar fluid animations ─────────────────────────────────────── */
+
+  body.custom-school-theme .cst-topbar--fluid {
+    background: linear-gradient(270deg,
+      #020f2a 0%,
+      #041B43 25%,
+      #072968 50%,
+      #0C3D91 65%,
+      #041B43 85%,
+      #020f2a 100%);
+    background-size: 300% 300%;
+    animation: cst-fluid-gradient 10s ease infinite;
+  }
+
+  body.custom-school-theme .cst-contact-group {
+    animation: cst-slide-in-left 0.5s cubic-bezier(0.4,0,0.2,1) both;
+  }
+
+  body.custom-school-theme .cst-contact-pill {
+    position: relative;
+    overflow: hidden;
+    transition: background-color 0.25s ease,
+                border-color     0.25s ease,
+                transform        0.25s cubic-bezier(0.4,0,0.2,1),
+                box-shadow       0.25s ease;
+    animation: cst-slide-in-left 0.45s cubic-bezier(0.4,0,0.2,1) both;
+  }
+
+  body.custom-school-theme .cst-contact-pill:hover {
+    background-color: rgba(255,255,255,0.22);
+    border-color:     rgba(255,255,255,0.55);
+    transform: translateY(-1px) scale(1.04);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.35),
+                0 0 0 1px rgba(255,255,255,0.18);
+  }
+
+  /* shimmer sweep on hover */
+  body.custom-school-theme .cst-contact-pill::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg,
+      transparent 0%,
+      rgba(255,255,255,0.18) 50%,
+      transparent 100%);
+    transform: translateX(-100%);
+    transition: transform 0.55s ease;
+  }
+
+  body.custom-school-theme .cst-contact-pill:hover::after {
+    transform: translateX(100%);
+  }
+
+  body.custom-school-theme .cst-social-group {
+    animation: cst-slide-in-right 0.5s cubic-bezier(0.4,0,0.2,1) both;
+  }
+
+  body.custom-school-theme .cst-social-btn {
+    position: relative;
+    overflow: hidden;
+    transition: background-color 0.22s ease,
+                border-color     0.22s ease,
+                transform        0.22s cubic-bezier(0.4,0,0.2,1),
+                box-shadow       0.22s ease;
+    animation: cst-slide-in-right 0.4s cubic-bezier(0.4,0,0.2,1) both;
+  }
+
+  body.custom-school-theme .cst-social-btn:hover {
+    background-color: rgba(255,255,255,0.24);
+    border-color:     rgba(255,255,255,0.55);
+    transform: translateY(-2px) scale(1.12);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.4),
+                0 0 10px rgba(255,255,255,0.12);
+  }
+
+  /* radial glow on hover */
+  body.custom-school-theme .cst-social-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background: radial-gradient(circle,
+      rgba(255,255,255,0.28) 0%,
+      transparent 70%);
+    opacity: 0;
+    transition: opacity 0.22s ease;
+  }
+
+  body.custom-school-theme .cst-social-btn:hover::before {
+    opacity: 1;
+  }
+}
+
+@keyframes cst-fluid-gradient {
+  0%, 100% { background-position: 0%   50%; }
+  50%       { background-position: 100% 50%; }
+}
+
+@keyframes cst-slide-in-left {
+  from { opacity: 0; transform: translateX(-10px); }
+  to   { opacity: 1; transform: translateX(0);      }
+}
+
+@keyframes cst-slide-in-right {
+  from { opacity: 0; transform: translateX(10px); }
+  to   { opacity: 1; transform: translateX(0);     }
+}
+
+/* ══ Header icon button ═══════════════════════════════════════════ */
+@layer components {
+  body.custom-school-theme .cst-hdr-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 2.25rem;
+    width: 2.25rem;
+    border-radius: 9999px;
+    color: #64748b;
+    transition: background-color .18s ease, color .18s ease;
+  }
+  body.custom-school-theme .cst-hdr-icon-btn:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+  }
+  .dark body.custom-school-theme .cst-hdr-icon-btn { color: #94a3b8; }
+  .dark body.custom-school-theme .cst-hdr-icon-btn:hover { background: #1e293b; color: #f8fafc; }
+
+  /* ── Desktop nav ─────────────────────────────────────────────── */
+  body.custom-school-theme .cst-nav-list {
+    display: flex; align-items: stretch;
+    list-style: none; margin: 0; padding: 0; gap: 0;
+  }
+  body.custom-school-theme .cst-nav-item {
+    position: relative; display: flex; align-items: stretch;
+  }
+  body.custom-school-theme .cst-nav-link--top {
+    display: inline-flex; align-items: center; gap: .3rem;
+    padding: 1.2rem .85rem;
+    font-size: .8125rem; font-weight: 600; letter-spacing: .015em;
+    color: #334155; text-decoration: none; white-space: nowrap;
+    border-bottom: 2.5px solid transparent;
+    transition: color .2s, border-color .2s, background-color .15s;
+  }
+  body.custom-school-theme .cst-nav-link--top:hover {
+    color: #0C3D91; border-bottom-color: #0C3D91; background: #f8faff;
+  }
+  body.custom-school-theme .cst-nav-link--top.is-active {
+    color: #0C3D91; border-bottom-color: #0C3D91; font-weight: 700;
+  }
+  .dark body.custom-school-theme .cst-nav-link--top { color: #94a3b8; }
+  .dark body.custom-school-theme .cst-nav-link--top:hover {
+    color: #93c5fd; border-bottom-color: #3b82f6; background: rgba(30,41,59,.6);
+  }
+  .dark body.custom-school-theme .cst-nav-link--top.is-active {
+    color: #60a5fa; border-bottom-color: #3b82f6;
+  }
+  /* dropdown arrow */
+  body.custom-school-theme .cst-nav-item.has-children > .cst-nav-link--top::after {
+    content: ''; display: inline-block;
+    width: .33rem; height: .33rem;
+    border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+    transform: rotate(45deg) translateY(-2px);
+    margin-left: .25rem; opacity: .65;
+    transition: transform .2s;
+  }
+  body.custom-school-theme .cst-nav-item.has-children:hover > .cst-nav-link--top::after {
+    transform: rotate(225deg) translateY(-2px);
+  }
+
+  /* ── Dropdown ────────────────────────────────────────────────── */
+  body.custom-school-theme .cst-nav-sub {
+    position: absolute; top: calc(100% + 2px); left: 0;
+    min-width: 13rem;
+    background: #fff; border: 1px solid #e2e8f0; border-radius: .875rem;
+    padding: .375rem; list-style: none; margin: 0; z-index: 200;
+    box-shadow: 0 12px 30px -6px rgba(0,0,0,.12), 0 4px 10px -4px rgba(0,0,0,.07);
+    visibility: hidden; opacity: 0;
+    transform: translateY(-6px) scale(.98);
+    transition: opacity .15s, transform .15s, visibility 0s .15s;
+  }
+  body.custom-school-theme .cst-nav-item:hover .cst-nav-sub,
+  body.custom-school-theme .cst-nav-item:focus-within .cst-nav-sub {
+    visibility: visible; opacity: 1;
+    transform: translateY(0) scale(1);
+    transition: opacity .15s, transform .15s, visibility 0s 0s;
+  }
+  .dark body.custom-school-theme .cst-nav-sub {
+    background: #1e293b; border-color: #334155;
+    box-shadow: 0 12px 30px -6px rgba(0,0,0,.45);
+  }
+  body.custom-school-theme .cst-nav-link--sub {
+    display: block; width: 100%; padding: .45rem .75rem;
+    font-size: .8125rem; font-weight: 500;
+    color: #475569; text-decoration: none; border-radius: .5rem;
+    transition: background .13s, color .13s;
+  }
+  body.custom-school-theme .cst-nav-link--sub:hover { background: #eff6ff; color: #0C3D91; }
+  .dark body.custom-school-theme .cst-nav-link--sub { color: #94a3b8; }
+  .dark body.custom-school-theme .cst-nav-link--sub:hover { background: #0f172a; color: #93c5fd; }
+
+  /* ── Mobile nav (inside .cst-mobile-nav) ─────────────────────── */
+  body.custom-school-theme .cst-mobile-nav .cst-nav-list {
+    flex-direction: column; align-items: stretch; gap: .125rem;
+  }
+  body.custom-school-theme .cst-mobile-nav .cst-nav-link--top {
+    width: 100%; padding: .65rem .75rem;
+    border-bottom-color: transparent; border-radius: .625rem;
+  }
+  body.custom-school-theme .cst-mobile-nav .cst-nav-link--top:hover {
+    background: #f1f5f9; border-bottom-color: transparent;
+  }
+  body.custom-school-theme .cst-mobile-nav .cst-nav-link--top.is-active {
+    background: #eff6ff; color: #0C3D91; border-bottom-color: transparent;
+  }
+  .dark body.custom-school-theme .cst-mobile-nav .cst-nav-link--top:hover {
+    background: #1e293b; border-bottom-color: transparent;
+  }
+  .dark body.custom-school-theme .cst-mobile-nav .cst-nav-link--top.is-active {
+    background: #1e3a5f; color: #60a5fa;
+  }
+  body.custom-school-theme .cst-mobile-nav .cst-nav-sub {
+    position: static; visibility: visible; opacity: 1; transform: none;
+    box-shadow: none; border: 0; border-left: 2px solid #e2e8f0;
+    border-radius: 0; margin-left: 1rem; padding: .25rem 0;
+    background: transparent; transition: none;
+  }
+  .dark body.custom-school-theme .cst-mobile-nav .cst-nav-sub {
+    background: transparent; border-color: #334155;
+  }
+  body.custom-school-theme .cst-mobile-nav .cst-nav-link--sub {
+    border-radius: .5rem; padding-left: 1rem;
+  }
+
+  /* ── Scroll shadow ────────────────────────────────────────────── */
+  body.custom-school-theme #site-header.cst-header-scrolled > div:first-child {
+    box-shadow: 0 4px 24px rgba(0,0,0,.1);
+  }
+  .dark body.custom-school-theme #site-header.cst-header-scrolled > div:first-child {
+    box-shadow: 0 4px 24px rgba(0,0,0,.5);
+  }
+
+  /* ── Dark mode: main content areas ───────────────────────────── */
+  .dark body.custom-school-theme .layout-container .block,
+  .dark body.custom-school-theme .layout-container .node,
+  .dark body.custom-school-theme .layout-container .view-row,
+  .dark body.custom-school-theme .layout-container .cst-card {
+    background: #1e293b; border-color: #334155;
+  }
+  .dark body.custom-school-theme .layout-container .cst-card__title,
+  .dark body.custom-school-theme .layout-container .node-title,
+  .dark body.custom-school-theme .layout-container .block-title { color: #f1f5f9; }
+  .dark body.custom-school-theme .layout-container td { color: #cbd5e1; border-color: #334155; }
+  .dark body.custom-school-theme .layout-container table { border-color: #334155; }
+
+  /* ── Dark mode: global base ───────────────────────────────────── */
+  .dark body.custom-school-theme { background-color: #0f172a; color: #e2e8f0; }
+  .dark body.custom-school-theme .layout-container h1,
+  .dark body.custom-school-theme .layout-container h2,
+  .dark body.custom-school-theme .layout-container h3,
+  .dark body.custom-school-theme .layout-container h4 { color: #f1f5f9; }
+}

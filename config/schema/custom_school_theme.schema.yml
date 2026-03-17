@@ -23,39 +23,36 @@ custom_school_theme.settings:
     border_radius:
       type: integer
       label: 'Border radius'
-    school_tagline:
-      type: text
-      label: 'School tagline'
-    announcement_text:
-      type: text
-      label: 'Top bar announcement'
-    announcement_priority:
-      type: integer
-      label: 'Announcement priority'
-    footer_note:
-      type: text
-      label: 'Footer note'
-    highlight_features:
-      type: sequence
-      label: 'Highlighted features'
-      sequence:
-        type: string
-        label: 'Feature key'
     contact_email:
       type: email
       label: 'Contact email'
     contact_phone:
       type: string
       label: 'Contact phone'
-    admissions_url:
+    contact_address:
+      type: text
+      label: 'Contact address'
+    social_facebook:
       type: uri
-      label: 'Admissions URL'
-    admissions_deadline:
-      type: string
-      label: 'Admissions deadline'
-    cta_label:
-      type: string
-      label: 'Admissions button label'
+      label: 'Facebook URL'
+    social_instagram:
+      type: uri
+      label: 'Instagram URL'
+    social_x:
+      type: uri
+      label: 'X (Twitter) URL'
+    social_youtube:
+      type: uri
+      label: 'YouTube URL'
+    social_linkedin:
+      type: uri
+      label: 'LinkedIn URL'
+    footer_copyright:
+      type: text
+      label: 'Footer copyright text'
+    footer_description:
+      type: text
+      label: 'Footer description text'
     brand_color:
       type: string
       label: 'Brand color'

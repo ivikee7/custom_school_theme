@@ -4,110 +4,472 @@
  * Theme override to display a single page.
  */
 #}
-<div class="layout-container">
-  {% if show_top_bar and (page.top_bar or announcement_text or highlight_features) %}
-    <div class="top-bar priority-{{ announcement_priority }}">
-      <div class="container">
-        {{ page.top_bar }}
-        {% if announcement_text %}
-          <p class="announcement-text">{{ announcement_text }}</p>
-        {% endif %}
-        {% if highlight_features %}
-          <ul class="highlight-features" aria-label="{{ 'Highlighted school features'|t }}">
-            {% for feature in highlight_features %}
-              <li>{{ feature }}</li>
-            {% endfor %}
-          </ul>
-        {% endif %}
+{% set content_span = page.sidebar_first and page.sidebar_second ? 'lg:col-span-6' : (page.sidebar_first or page.sidebar_second ? 'lg:col-span-9' : 'lg:col-span-12') %}
+{% set has_contact_info = contact_phone or contact_email or contact_address %}
+{% set has_social_info = social_links is not empty %}
+
+{# Inline dark-mode init — runs before paint to avoid flash #}
+<script>
+(function(){
+  var s = localStorage.getItem('cst-dk');
+  var p = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  if (s === '1' || (s === null && p)) { document.documentElement.classList.add('dark'); }
+})();
+</script>
+
+<div class="layout-container min-h-screen bg-slate-50 text-slate-900 dark:bg-[#0f172a] dark:text-slate-200">
+  {% if show_top_bar and (page.top_bar or page.top_bar1 or page.top_bar2 or has_contact_info or has_social_info) %}
+    <div class="border-b border-slate-800/70 cst-topbar--fluid text-slate-100">
+      <div class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-2.5 text-xs sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+        <div class="flex min-w-0 flex-1 flex-col gap-2 lg:flex-row lg:items-center lg:gap-3">
+          {% if page.top_bar1 or page.top_bar2 or has_contact_info or has_social_info %}
+            <div class="grid w-full gap-2 lg:max-w-4xl lg:grid-cols-2">
+              <div class="min-w-0">
+                {% if page.top_bar1 %}
+                  {{ page.top_bar1 }}
+                {% elseif has_contact_info %}
+                  <div class="cst-contact-group flex flex-wrap items-center gap-2">
+                    {% if contact_phone %}
+                      <a href="tel:{{ contact_phone|replace({' ': ''}) }}" class="cst-contact-pill inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-white/10 px-3 py-1 text-xs font-semibold text-white" style="animation-delay:.05s">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" class="h-3 w-3 shrink-0 fill-current opacity-75"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg>
+                        {{ contact_phone }}
+                      </a>
+                    {% endif %}
+                    {% if contact_email %}
+                      <a href="mailto:{{ contact_email }}" class="cst-contact-pill inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-white/10 px-3 py-1 text-xs font-semibold text-white" style="animation-delay:.1s">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" class="h-3 w-3 shrink-0 fill-current opacity-75"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>
+                        {{ contact_email }}
+                      </a>
+                    {% endif %}
+                    {% if contact_address %}
+                      <span class="cst-contact-pill hidden max-w-xs items-center gap-1.5 truncate rounded-full border border-white/30 bg-white/10 px-3 py-1 text-xs font-semibold text-white xl:inline-flex" style="animation-delay:.15s">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" class="h-3 w-3 shrink-0 fill-current opacity-75"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5S10.62 6.5 12 6.5s2.5 1.12 2.5 2.5S13.38 11.5 12 11.5z"/></svg>
+                        {{ contact_address }}
+                      </span>
+                    {% endif %}
+                  </div>
+                {% endif %}
+              </div>
+
+              <div class="min-w-0 lg:text-right">
+                {% if page.top_bar2 %}
+                  {{ page.top_bar2 }}
+                {% elseif has_social_info %}
+                  <div class="cst-social-group flex items-center gap-2 lg:justify-end">
+                    {% for network, url in social_links %}
+                      {% set social_label = network == 'x' ? 'X' : network|capitalize %}
+                      <a href="{{ url }}" class="cst-social-btn inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/35 bg-white/10 text-white" aria-label="{{ social_label }}" target="_blank" rel="noopener noreferrer" style="animation-delay:{{ loop.index * 0.06 }}s">
+                        {% if network == 'facebook' %}
+                          <svg viewBox="0 0 24 24" aria-hidden="true" class="h-3.5 w-3.5 fill-current"><path d="M13 22v-8h3l1-4h-4V8c0-1.2.3-2 2-2h2V2h-3c-3 0-5 2-5 5v3H6v4h3v8h4z"/></svg>
+                        {% elseif network == 'instagram' %}
+                          <svg viewBox="0 0 24 24" aria-hidden="true" class="h-3.5 w-3.5 fill-current"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm10.5 1.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
+                        {% elseif network == 'x' %}
+                          <svg viewBox="0 0 24 24" aria-hidden="true" class="h-3.5 w-3.5 fill-current"><path d="M18.9 3h2.9l-6.4 7.3L23 21h-6l-4.7-6.2L6.8 21H3.9l6.8-7.8L2 3h6.2l4.2 5.6L18.9 3zM17.9 19h1.7L7.3 4.9H5.5L17.9 19z"/></svg>
+                        {% elseif network == 'youtube' %}
+                          <svg viewBox="0 0 24 24" aria-hidden="true" class="h-3.5 w-3.5 fill-current"><path d="M23 12s0-3.2-.4-4.7a3 3 0 0 0-2.1-2.1C19 4.8 12 4.8 12 4.8s-7 0-8.5.4a3 3 0 0 0-2.1 2.1C1 8.8 1 12 1 12s0 3.2.4 4.7a3 3 0 0 0 2.1 2.1c1.5.4 8.5.4 8.5.4s7 0 8.5-.4a3 3 0 0 0 2.1-2.1c.4-1.5.4-4.7.4-4.7zM10 15.5v-7l6 3.5-6 3.5z"/></svg>
+                        {% elseif network == 'linkedin' %}
+                          <svg viewBox="0 0 24 24" aria-hidden="true" class="h-3.5 w-3.5 fill-current"><path d="M6.5 8.5A1.5 1.5 0 1 1 6.5 5a1.5 1.5 0 0 1 0 3.5zM5 10h3v9H5v-9zm5 0h2.9v1.3h.1c.4-.8 1.4-1.7 2.9-1.7 3.1 0 3.6 2 3.6 4.7V19h-3v-4c0-1 0-2.3-1.4-2.3s-1.6 1.1-1.6 2.2V19h-3v-9z"/></svg>
+                        {% endif %}
+                        <span class="sr-only">{{ social_label }}</span>
+                      </a>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+          {% elseif page.top_bar %}
+            <div class="min-w-0">{{ page.top_bar }}</div>
+          {% endif %}
+        </div>
       </div>
     </div>
   {% endif %}
 
-  <header class="site-header" role="banner">
-    <div class="container header-inner">
-      <div class="branding">
-        {{ page.header }}
-        {% if school_tagline %}
-          <p class="school-tagline">{{ school_tagline }}</p>
-        {% endif %}
-      </div>
-      {% if page.primary_menu %}
-        <nav class="primary-nav" aria-label="{{ 'Primary menu'|t }}">
-          {{ page.primary_menu }}
-        </nav>
-      {% endif %}
+  {# ════════════════════════ Main Header ════════════════════════════ #}
+  <header id="site-header" class="sticky top-0 z-50 w-full" role="banner">
 
-      {% if contact_email or contact_phone or admissions_url %}
-        <div class="header-actions">
-          {% if contact_phone %}
-            <a href="tel:{{ contact_phone|replace({' ': ''}) }}" class="contact-link contact-phone">{{ contact_phone }}</a>
-          {% endif %}
-          {% if contact_email %}
-            <a href="mailto:{{ contact_email }}" class="contact-link contact-email">{{ contact_email }}</a>
-          {% endif %}
-          {% if admissions_url %}
-            <a href="{{ admissions_url }}" class="admissions-cta">{{ cta_label }}</a>
-          {% endif %}
+    {# ── Primary bar: logo | desktop-nav | actions ──────────────── #}
+    <div class="border-b border-slate-200/80 bg-white/96 backdrop-blur-md dark:border-slate-700/70 dark:bg-slate-900/96">
+      <div class="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6">
+
+        {# Logo / Brand #}
+        <div class="flex min-w-0 shrink-0 items-center py-2 lg:py-0">
+          {{ page.header }}
         </div>
-      {% endif %}
+
+        {# Desktop primary nav (hidden on mobile) #}
+        {% if page.primary_menu %}
+          <nav class="hidden flex-1 justify-center lg:flex" aria-label="{{ 'Primary navigation'|t }}">
+            {{ page.primary_menu }}
+          </nav>
+        {% endif %}
+
+        {# Right-side actions #}
+        <div class="flex shrink-0 items-center gap-0.5 py-2 sm:gap-1 lg:py-0">
+
+          {# Search toggle #}
+          <button type="button" id="cst-search-toggle"
+                  class="cst-hdr-icon-btn"
+                  aria-label="{{ 'Open search'|t }}"
+                  aria-expanded="false"
+                  aria-controls="cst-search-panel">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" class="h-[18px] w-[18px]">
+              <circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/>
+            </svg>
+          </button>
+
+          {# Dark-mode toggle #}
+          <button type="button" id="cst-dark-toggle"
+                  class="cst-hdr-icon-btn"
+                  aria-label="{{ 'Switch to dark mode'|t }}">
+            {# Moon – shown in light mode #}
+            <svg id="cst-icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="h-[18px] w-[18px]">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            {# Sun – shown in dark mode #}
+            <svg id="cst-icon-sun" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="hidden h-[18px] w-[18px]">
+              <path d="M12 17A5 5 0 1 0 12 7a5 5 0 0 0 0 10zm0-13a1 1 0 0 1 1 1v1a1 1 0 0 1-2 0V5a1 1 0 0 1 1-1zm0 16a1 1 0 0 1 1 1v1a1 1 0 0 1-2 0v-1a1 1 0 0 1 1-1zm8.485-11.657a1 1 0 0 1 0 1.414l-.707.707a1 1 0 1 1-1.414-1.414l.707-.707a1 1 0 0 1 1.414 0zM5.808 18.192a1 1 0 0 1 0 1.414l-.707.707a1 1 0 1 1-1.414-1.414l.707-.707a1 1 0 0 1 1.414 0zM21 12a1 1 0 0 1-1 1h-1a1 1 0 1 1 0-2h1a1 1 0 0 1 1 1zM5 12a1 1 0 0 1-1 1H3a1 1 0 1 1 0-2h1a1 1 0 0 1 1 1zm14.192 5.192a1 1 0 1 1-1.414 1.414l-.707-.707a1 1 0 1 1 1.414-1.414zm-12.263-9.92a1 1 0 1 1-1.414 1.414l-.707-.707A1 1 0 0 1 6.222 6.808z"/>
+            </svg>
+          </button>
+
+          {# Enquire Now – CTA (sm+, desktop visible) #}
+          <a href="{{ contact_email ? 'mailto:' ~ contact_email : (contact_phone ? 'tel:' ~ contact_phone|replace({' ': ''}) : path('<front>')) }}"
+             class="hidden items-center rounded-full bg-amber-400 px-4 py-2 text-xs font-bold tracking-wide text-slate-900 shadow shadow-amber-300/40 transition hover:bg-amber-300 sm:inline-flex dark:bg-amber-500 dark:text-slate-900 dark:hover:bg-amber-400">
+            {{ 'Enquire Now'|t }}
+          </a>
+
+          {# Hamburger – mobile only #}
+          <button type="button" id="cst-menu-toggle"
+                  class="cst-hdr-icon-btn lg:hidden"
+                  aria-label="{{ 'Open navigation'|t }}"
+                  aria-expanded="false"
+                  aria-controls="cst-mobile-menu">
+            <svg id="cst-hamburger-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" class="h-5 w-5">
+              <path d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+            <svg id="cst-close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" class="hidden h-5 w-5">
+              <path d="M6 18 18 6M6 6l12 12"/>
+            </svg>
+          </button>
+
+        </div>{# /right actions #}
+      </div>
     </div>
+
+    {# ── Search panel (toggled) ─────────────────────────────────── #}
+    <div id="cst-search-panel"
+         role="search"
+         aria-label="{{ 'Site search'|t }}"
+         class="hidden border-b border-slate-200 bg-white/98 shadow-md backdrop-blur dark:border-slate-700 dark:bg-slate-900/98">
+      <div class="mx-auto max-w-7xl px-4 py-3 sm:px-6">
+        <form action="{{ path('<front>') }}search/node" method="get" class="flex items-center gap-3">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" class="h-5 w-5 shrink-0 text-slate-400 dark:text-slate-500">
+            <circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/>
+          </svg>
+          <label for="cst-search-input" class="sr-only">{{ 'Search this site'|t }}</label>
+          <input type="search" id="cst-search-input" name="keys"
+                 placeholder="{{ 'Type to search pages and content…'|t }}"
+                 autocomplete="off"
+                 class="min-w-0 flex-1 border-0 bg-transparent py-1.5 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:ring-0 dark:text-slate-100 dark:placeholder:text-slate-500" />
+          <button type="submit"
+                  class="shrink-0 rounded-full bg-[#0C3D91] px-5 py-1.5 text-sm font-semibold text-white transition hover:bg-[#0a2d6e] dark:bg-blue-600 dark:hover:bg-blue-500">
+            {{ 'Search'|t }}
+          </button>
+          <button type="button" id="cst-search-close"
+                  class="cst-hdr-icon-btn shrink-0"
+                  aria-label="{{ 'Close search'|t }}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" class="h-5 w-5">
+              <path d="M6 18 18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    {# ── Mobile navigation panel (toggled) ─────────────────────── #}
+    <div id="cst-mobile-menu"
+         aria-label="{{ 'Mobile navigation'|t }}"
+         class="hidden border-b border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-900 lg:hidden">
+      <div class="mx-auto max-w-7xl px-4 pb-5 pt-2 sm:px-6">
+        {% if page.primary_menu %}
+          <div class="cst-mobile-nav">{{ page.primary_menu }}</div>
+        {% endif %}
+        <div class="mt-4 border-t border-slate-100 pt-4 dark:border-slate-700/60">
+          <a href="{{ contact_email ? 'mailto:' ~ contact_email : (contact_phone ? 'tel:' ~ contact_phone|replace({' ': ''}) : path('<front>')) }}"
+             class="flex w-full items-center justify-center rounded-xl bg-amber-400 py-3 text-sm font-bold text-slate-900 transition hover:bg-amber-300 dark:bg-amber-500 dark:hover:bg-amber-400">
+            {{ 'Enquire Now'|t }}
+          </a>
+        </div>
+      </div>
+    </div>
+
   </header>
 
+  {# ── JS: dark-mode · search panel · mobile menu · scroll ──────── #}
+  <script>
+  (function () {
+    var html  = document.documentElement;
+    var DKEY  = 'cst-dk';
+
+    /* Dark mode ─────────────────────────────────────────────────── */
+    function applyDark(on) {
+      html.classList.toggle('dark', on);
+      var moon = document.getElementById('cst-icon-moon');
+      var sun  = document.getElementById('cst-icon-sun');
+      if (moon) moon.classList.toggle('hidden', on);
+      if (sun)  sun.classList.toggle('hidden', !on);
+      var btn = document.getElementById('cst-dark-toggle');
+      if (btn) btn.setAttribute('aria-label', on ? 'Switch to light mode' : 'Switch to dark mode');
+    }
+    /* re-apply on page load (the inline script above only adds class, icons still need sync) */
+    applyDark(html.classList.contains('dark'));
+
+    var darkBtn = document.getElementById('cst-dark-toggle');
+    if (darkBtn) {
+      darkBtn.addEventListener('click', function () {
+        var isDark = !html.classList.contains('dark');
+        applyDark(isDark);
+        localStorage.setItem(DKEY, isDark ? '1' : '0');
+      });
+    }
+
+    /* Search ─────────────────────────────────────────────────────── */
+    var sTgl   = document.getElementById('cst-search-toggle');
+    var sPanel = document.getElementById('cst-search-panel');
+    var sClose = document.getElementById('cst-search-close');
+    var sInput = document.getElementById('cst-search-input');
+
+    function openSearch() {
+      if (!sPanel) return;
+      sPanel.classList.remove('hidden');
+      if (sTgl) sTgl.setAttribute('aria-expanded', 'true');
+      setTimeout(function () { if (sInput) sInput.focus(); }, 60);
+    }
+    function closeSearch() {
+      if (!sPanel) return;
+      sPanel.classList.add('hidden');
+      if (sTgl) sTgl.setAttribute('aria-expanded', 'false');
+    }
+    if (sTgl) sTgl.addEventListener('click', function () {
+      sPanel && sPanel.classList.contains('hidden') ? openSearch() : closeSearch();
+    });
+    if (sClose) sClose.addEventListener('click', closeSearch);
+
+    /* Mobile menu ───────────────────────────────────────────────── */
+    var mTgl  = document.getElementById('cst-menu-toggle');
+    var mMenu = document.getElementById('cst-mobile-menu');
+    var mHam  = document.getElementById('cst-hamburger-icon');
+    var mX    = document.getElementById('cst-close-icon');
+
+    function openNav() {
+      if (!mMenu) return;
+      mMenu.classList.remove('hidden');
+      if (mTgl) mTgl.setAttribute('aria-expanded', 'true');
+      if (mHam) mHam.classList.add('hidden');
+      if (mX)   mX.classList.remove('hidden');
+    }
+    function closeNav() {
+      if (!mMenu) return;
+      mMenu.classList.add('hidden');
+      if (mTgl) mTgl.setAttribute('aria-expanded', 'false');
+      if (mHam) mHam.classList.remove('hidden');
+      if (mX)   mX.classList.add('hidden');
+    }
+    if (mTgl) mTgl.addEventListener('click', function () {
+      mMenu && mMenu.classList.contains('hidden') ? openNav() : closeNav();
+      closeSearch();
+    });
+
+    /* Escape closes everything ──────────────────────────────────── */
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { closeSearch(); closeNav(); }
+    });
+
+    /* Scroll shadow ─────────────────────────────────────────────── */
+    var hdr = document.getElementById('site-header');
+    if (hdr) {
+      window.addEventListener('scroll', function () {
+        hdr.classList.toggle('cst-header-scrolled', window.scrollY > 8);
+      }, { passive: true });
+    }
+  })();
+  </script>
+
+  {% if page.banner %}
+    <section class="border-b border-slate-200 bg-white">
+      <div class="mx-auto max-w-7xl px-4 py-4 sm:px-6">
+        {{ page.banner }}
+      </div>
+    </section>
+  {% endif %}
+
+  <section class="relative overflow-hidden bg-gradient-to-br from-[#072968] via-[#0C3D91] to-[#061634] text-white">
+    <div class="pointer-events-none absolute inset-0 opacity-30 [background-image:radial-gradient(circle_at_15%_20%,#ffffff_0.8px,transparent_0)] [background-size:18px_18px]"></div>
+    <div class="relative mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:py-16">
+      <div class="lg:col-span-7">
+        <p class="inline-flex rounded-full border border-white/30 bg-white/15 px-3 py-1 text-xs font-semibold tracking-[0.12em] text-white/90">{{ 'WELCOME TO OUR SCHOOL'|t }}</p>
+        <h1 class="mt-4 max-w-2xl text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
+          {{ 'Start your child\'s journey with a school built for clarity and care.'|t }}
+        </h1>
+        <p class="mt-4 max-w-2xl text-sm leading-relaxed text-blue-100 sm:text-base">
+          {{ 'Explore academics, facilities, activities, and important school information through one clear and parent-friendly website experience.'|t }}
+        </p>
+        <div class="mt-6 flex flex-wrap items-center gap-3">
+          {% if contact_email %}
+            <a href="mailto:{{ contact_email }}" class="inline-flex items-center rounded-full bg-[#EAB308] px-5 py-2.5 text-sm font-bold text-slate-900 shadow-xl shadow-[#EAB308]/30 transition hover:bg-[#FACC15]">
+              {{ 'Contact Office'|t }}
+            </a>
+          {% elseif contact_phone %}
+            <a href="tel:{{ contact_phone|replace({' ': ''}) }}" class="inline-flex items-center rounded-full bg-[#EAB308] px-5 py-2.5 text-sm font-bold text-slate-900 shadow-xl shadow-[#EAB308]/30 transition hover:bg-[#FACC15]">
+              {{ 'Call Us'|t }}
+            </a>
+          {% endif %}
+          <a href="#main-content" class="inline-flex items-center rounded-full border border-white/35 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/15">
+            {{ 'Explore School Sections'|t }}
+          </a>
+        </div>
+      </div>
+
+      <aside class="lg:col-span-5">
+        <div class="rounded-3xl border border-white/20 bg-white/10 p-5 shadow-2xl backdrop-blur-md sm:p-6">
+          <h2 class="text-lg font-bold text-white">{{ 'Quick Access'|t }}</h2>
+          <div class="mt-4 grid gap-3 sm:grid-cols-2">
+            <a href="{{ contact_email ? 'mailto:' ~ contact_email : (contact_phone ? 'tel:' ~ contact_phone|replace({' ': ''}) : path('<front>')) }}" class="rounded-2xl bg-white/90 px-4 py-3 text-sm font-semibold text-slate-900 transition hover:bg-white">{{ 'Contact Office'|t }}</a>
+            <a href="{{ path('<front>') }}" class="rounded-2xl bg-white/90 px-4 py-3 text-sm font-semibold text-slate-900 transition hover:bg-white">{{ 'School Updates'|t }}</a>
+            <a href="mailto:{{ contact_email ?: '' }}" class="rounded-2xl bg-white/90 px-4 py-3 text-sm font-semibold text-slate-900 transition hover:bg-white">{{ 'Email Office'|t }}</a>
+            <a href="tel:{{ contact_phone|default('')|replace({' ': ''}) }}" class="rounded-2xl bg-white/90 px-4 py-3 text-sm font-semibold text-slate-900 transition hover:bg-white">{{ 'Call Support'|t }}</a>
+          </div>
+
+          <div class="mt-5 grid grid-cols-3 gap-2 text-center">
+            <div class="rounded-xl border border-white/25 bg-white/10 p-3">
+              <p class="text-xl font-extrabold text-white">95+</p>
+              <p class="text-[11px] font-semibold uppercase tracking-wide text-blue-100">{{ 'Legacy'|t }}</p>
+            </div>
+            <div class="rounded-xl border border-white/25 bg-white/10 p-3">
+              <p class="text-xl font-extrabold text-white">24x7</p>
+              <p class="text-[11px] font-semibold uppercase tracking-wide text-blue-100">{{ 'Support'|t }}</p>
+            </div>
+            <div class="rounded-xl border border-white/25 bg-white/10 p-3">
+              <p class="text-xl font-extrabold text-white">360°</p>
+              <p class="text-[11px] font-semibold uppercase tracking-wide text-blue-100">{{ 'Growth'|t }}</p>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  {% if page.showcase %}
+    <section class="border-b border-slate-200 bg-white">
+      <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+        {{ page.showcase }}
+      </div>
+    </section>
+  {% endif %}
+
   {% if page.highlighted %}
-    <section class="highlighted">
-      <div class="container">
+    <section class="border-b border-slate-200 bg-amber-50/70">
+      <div class="mx-auto max-w-7xl px-4 py-4 sm:px-6">
         {{ page.highlighted }}
       </div>
     </section>
   {% endif %}
 
   {% if show_breadcrumbs and page.breadcrumb %}
-    <div class="breadcrumb-wrap">
-      <div class="container">
+    <div class="border-b border-slate-200 bg-white">
+      <div class="mx-auto max-w-7xl px-4 py-3 sm:px-6">
         {{ page.breadcrumb }}
       </div>
     </div>
   {% endif %}
 
-  <main id="main-content" class="site-main" role="main">
-    <div class="container main-grid{% if page.sidebar_first and page.sidebar_second %} has-both-sidebars{% elseif page.sidebar_first %} has-sidebar-first{% elseif page.sidebar_second %} has-sidebar-second{% else %} has-no-sidebar{% endif %}">
-      {% if page.sidebar_first %}
-        <aside class="sidebar sidebar-first" role="complementary">
-          {{ page.sidebar_first }}
-        </aside>
-      {% endif %}
+  <main id="main-content" class="py-10" role="main">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <div class="mb-6 grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-3">
+        <div class="rounded-xl bg-slate-50 p-3">
+          <p class="text-xs font-bold uppercase tracking-wide text-slate-500">{{ 'Parents'|t }}</p>
+          <p class="mt-1 text-sm font-semibold text-slate-900">{{ 'Circulars, notices, and announcements in one place.'|t }}</p>
+        </div>
+        <div class="rounded-xl bg-slate-50 p-3">
+          <p class="text-xs font-bold uppercase tracking-wide text-slate-500">{{ 'Academics'|t }}</p>
+          <p class="mt-1 text-sm font-semibold text-slate-900">{{ 'Clear access to curriculum and school process pages.'|t }}</p>
+        </div>
+        <div class="rounded-xl bg-slate-50 p-3">
+          <p class="text-xs font-bold uppercase tracking-wide text-slate-500">{{ 'Facilities'|t }}</p>
+          <p class="mt-1 text-sm font-semibold text-slate-900">{{ 'Transport, hostel, and activity updates made simple.'|t }}</p>
+        </div>
+      </div>
 
-      <section class="content-area">
-        {{ page.content }}
-      </section>
+      <div class="grid gap-6 lg:grid-cols-12">
+        {% if page.sidebar_first %}
+          <aside class="order-2 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm lg:order-1 lg:col-span-3" role="complementary">
+            {{ page.sidebar_first }}
+          </aside>
+        {% endif %}
 
-      {% if page.sidebar_second %}
-        <aside class="sidebar sidebar-second" role="complementary">
-          {{ page.sidebar_second }}
-        </aside>
-      {% endif %}
-    </div>
-  </main>
+        <section class="order-1 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm lg:order-2 {{ content_span }}" role="region">
+          {{ page.content }}
+        </section>
 
-  <footer class="site-footer">
-    <div class="container footer-grid">
-      {% if page.footer_first %}
-        <div class="footer-column">{{ page.footer_first }}</div>
-      {% endif %}
-      {% if page.footer_second %}
-        <div class="footer-column">{{ page.footer_second }}</div>
-      {% endif %}
-      {% if page.footer_third %}
-        <div class="footer-column">{{ page.footer_third }}</div>
-      {% endif %}
-    </div>
-    <div class="footer-bottom">
-      <div class="container footer-bottom-inner">
-        <div>{{ page.footer_bottom }}</div>
-        {% if footer_note %}
-          <small>{{ footer_note }}{% if admissions_deadline %} {{ 'Deadline:'|t }} {{ admissions_deadline }}{% endif %}</small>
+        {% if page.sidebar_second %}
+          <aside class="order-3 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-3" role="complementary">
+            {{ page.sidebar_second }}
+          </aside>
         {% endif %}
       </div>
     </div>
+  </main>
+
+  <footer class="mt-14 border-t border-slate-300 bg-slate-950 text-slate-200">
+    {% if page.footer %}
+      <div class="border-b border-slate-800 bg-slate-900/40">
+        <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+          {{ page.footer }}
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="mx-auto grid max-w-7xl gap-6 px-4 py-10 sm:px-6 md:grid-cols-2 lg:grid-cols-3">
+      {% if page.footer_first %}
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">{{ page.footer_first }}</div>
+      {% endif %}
+      {% if page.footer_second %}
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">{{ page.footer_second }}</div>
+      {% endif %}
+      {% if page.footer_third %}
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">{{ page.footer_third }}</div>
+      {% endif %}
+    </div>
+
+    {% set footer_bar1_fallback = footer_copyright|default('') %}
+    {% set footer_bar2_fallback = footer_description|default('') %}
+    {% set has_footer_bar = page.footer_bar or page.footer_bar1 or page.footer_bar2 or footer_bar1_fallback or footer_bar2_fallback %}
+    {% if has_footer_bar %}
+      <div class="border-t border-slate-800">
+        <div class="mx-auto max-w-7xl px-4 py-4 sm:px-6">
+          {% if page.footer_bar %}
+            <div class="mb-3 text-sm text-slate-400">{{ page.footer_bar }}</div>
+          {% endif %}
+
+          <div class="flex flex-wrap items-center justify-between gap-3 text-sm text-slate-400">
+            {% if page.footer_bar1 %}
+              <div class="font-medium text-slate-300">{{ page.footer_bar1 }}</div>
+            {% elseif footer_bar1_fallback %}
+              <div class="font-medium text-slate-300">{{ footer_bar1_fallback }}</div>
+            {% endif %}
+
+            {% if page.footer_bar2 or footer_bar2_fallback %}
+              <div class="flex flex-wrap items-center gap-3 text-xs text-slate-400 [&_a]:text-slate-200 [&_a]:transition [&_a:hover]:text-white">
+                {% if page.footer_bar2 %}
+                  <div>{{ page.footer_bar2 }}</div>
+                {% elseif footer_bar2_fallback %}
+                  <small>{{ footer_bar2_fallback }}</small>
+                {% endif %}
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% endif %}
   </footer>
 </div>

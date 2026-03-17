@@ -11,14 +11,21 @@ libraries:
 
 regions:
   top_bar: Top Bar
+  top_bar1: Top Bar 1
+  top_bar2: Top Bar 2
   header: Header
   primary_menu: Primary Menu
+  banner: Banner
+  showcase: Showcase
   highlighted: Highlighted
   breadcrumb: Breadcrumb
   content: Content
   sidebar_first: Sidebar First
   sidebar_second: Sidebar Second
+  footer: Footer
   footer_first: Footer First
   footer_second: Footer Second
   footer_third: Footer Third
-  footer_bottom: Footer Bottom
+  footer_bar: Footer Bar
+  footer_bar1: Footer Bar 1
+  footer_bar2: Footer Bar 2

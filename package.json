@@ -1,0 +1,14 @@
+{
+  "name": "custom-school-theme",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Tailwind CSS v4 build for custom_school_theme",
+  "scripts": {
+    "dev": "tailwindcss -i ./src/tailwind.pcss -o ./css/tailwind.css --watch",
+    "build": "tailwindcss -i ./src/tailwind.pcss -o ./css/tailwind.css --minify"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.13",
+    "tailwindcss": "^4.1.13"
+  }
+}

@@ -5,18 +5,16 @@ content_density: comfortable
 header_variant: solid
 container_width: 1200
 border_radius: 14
-school_tagline: 'Excellence in learning and character.'
-announcement_text: 'Admissions open for the 2026-2027 session. Limited seats available.'
-announcement_priority: 0
-footer_note: 'Admissions open for the new academic session.'
-highlight_features:
-  - stem_labs
-  - sports_academy
 contact_email: 'admissions@example-school.edu'
 contact_phone: '+1-555-0100'
-admissions_url: 'https://example-school.edu/admissions'
-admissions_deadline: '2026-06-30'
-cta_label: 'Apply now'
+contact_address: 'Bhogipur, Near Shahpur, Jaganpura, Patna, Bihar, India'
+social_facebook: ''
+social_instagram: ''
+social_x: ''
+social_youtube: ''
+social_linkedin: ''
+footer_copyright: '© Example School. All rights reserved.'
+footer_description: 'Designed for parents and students. Contact us for admissions, facilities, and support.'
 brand_color: '#0F172A'
 brand_soft_color: '#334155'
 accent_color: '#F59E0B'
