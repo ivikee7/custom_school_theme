@@ -1,0 +1,20 @@
+{#
+/**
+ * @file
+ * Theme override for node tags field.
+ */
+#}
+
+{% if items is not empty %}
+  <div{{ attributes.addClass('mt-6') }}>
+    {% if not label_hidden %}
+      <h3{{ title_attributes.addClass('mb-3 inline-flex rounded-full border border-slate-300 bg-slate-100 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200') }}>{{ label }}</h3>
+    {% endif %}
+
+    <div class="flex flex-wrap gap-2">
+      {% for item in items %}
+        <div{{ item.attributes.addClass('[&_a]:inline-flex [&_a]:items-center [&_a]:rounded-full [&_a]:border [&_a]:border-emerald-300/80 [&_a]:bg-emerald-50 [&_a]:px-3 [&_a]:py-1 [&_a]:text-xs [&_a]:font-semibold [&_a]:uppercase [&_a]:tracking-wide [&_a]:text-emerald-700 [&_a]:transition [&_a]:hover:bg-emerald-100 dark:[&_a]:border-emerald-500/50 dark:[&_a]:bg-emerald-500/15 dark:[&_a]:text-emerald-300 dark:[&_a]:hover:bg-emerald-500/25') }}>{{ item.content }}</div>
+      {% endfor %}
+    </div>
+  </div>
+{% endif %}

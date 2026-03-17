@@ -6,17 +6,24 @@
   {% import _self as menus %}
   {% if items %}
     {% if menu_level == 0 %}
-      <ul{{ attributes.addClass('cst-nav-list') }}>
+      <ul{{ attributes.addClass('cst-menu-level-0', 'flex', 'w-full', 'items-center', 'justify-end', 'gap-1') }}>
     {% else %}
-      <ul class="cst-nav-sub">
+      {% set submenu_class = menu_level == 1
+        ? 'cst-menu-sub absolute left-0 top-full z-40 mt-2 hidden min-w-56 rounded-2xl border border-slate-200 bg-white/95 p-2 shadow-xl backdrop-blur group-hover:block group-focus-within:block dark:border-slate-700 dark:bg-slate-900/95'
+        : 'cst-menu-sub absolute left-full top-0 z-40 ml-2 hidden min-w-56 rounded-2xl border border-slate-200 bg-white/95 p-2 shadow-xl backdrop-blur group-hover:block group-focus-within:block dark:border-slate-700 dark:bg-slate-900/95'
+      %}
+      <ul class="{{ submenu_class }}">
     {% endif %}
       {% for item in items %}
-        {% set li_class = 'cst-nav-item' ~ (item.below ? ' has-children' : '') %}
-        {% set link_class = menu_level == 0 ? 'cst-nav-link--top' ~ (item.in_active_trail ? ' is-active' : '') : 'cst-nav-link--sub' ~ (item.in_active_trail ? ' is-active' : '') %}
+        {% set li_class = item.below ? 'group relative' : 'relative' %}
+        {% set link_class = menu_level == 0
+          ? ('inline-flex items-center rounded-xl px-3 py-2 text-sm font-semibold transition hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-800 ' ~ (item.in_active_trail ? 'bg-slate-900 text-white dark:bg-blue-500 dark:text-white' : 'text-slate-700 dark:text-slate-200'))
+          : ('block rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-800 ' ~ (item.in_active_trail ? 'bg-blue-50 text-blue-800 dark:bg-blue-500/20 dark:text-blue-200' : 'text-slate-600 dark:text-slate-300'))
+        %}
         <li{{ item.attributes.addClass(li_class) }}>
           {{ link(item.title, item.url, {'class': link_class}) }}
           {% if item.below %}
-            {{ menus.menu_links(item.below, attributes.removeClass('cst-nav-list'), menu_level + 1) }}
+            {{ menus.menu_links(item.below, attributes, menu_level + 1) }}
           {% endif %}
         </li>
       {% endfor %}

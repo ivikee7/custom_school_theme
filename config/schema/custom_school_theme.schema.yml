@@ -11,12 +11,39 @@ custom_school_theme.settings:
     sticky_header:
       type: boolean
       label: 'Sticky header'
+    dark_mode_enabled:
+      type: boolean
+      label: 'Enable dark mode'
+    dark_mode_source:
+      type: string
+      label: 'Dark mode behavior'
+    dark_mode_default:
+      type: string
+      label: 'Default theme mode'
     content_density:
       type: string
       label: 'Content density'
     header_variant:
       type: string
       label: 'Header visual variant'
+    header_logo_width:
+      type: integer
+      label: 'Header logo width'
+    header_logo_height:
+      type: integer
+      label: 'Header logo height'
+    home_slider_content_type:
+      type: string
+      label: 'Homepage slider content type'
+    home_slider_taxonomy_field:
+      type: string
+      label: 'Homepage slider taxonomy field'
+    home_slider_category_tid:
+      type: integer
+      label: 'Homepage slider category term ID'
+    home_slider_limit:
+      type: integer
+      label: 'Homepage slider max slides'
     container_width:
       type: integer
       label: 'Container width'

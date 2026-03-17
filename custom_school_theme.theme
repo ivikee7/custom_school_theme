@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Drupal\Component\Utility\Html;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\node\Entity\Node;
 
 /**
  * Implements hook_preprocess_html().
@@ -48,6 +49,8 @@ function custom_school_theme_preprocess_html(array &$variables): void {
       '--color-footer-text' => custom_school_theme_normalize_hex_color((string) theme_get_setting('footer_text_color'), '#CBD5E1'),
       '--container-width' => custom_school_theme_setting_int('container_width', 1200, 960, 1600) . 'px',
       '--radius' => custom_school_theme_setting_int('border_radius', 14, 0, 32) . 'px',
+      '--header-logo-width' => custom_school_theme_setting_int('header_logo_width', 220, 80, 600) . 'px',
+      '--header-logo-height' => custom_school_theme_setting_int('header_logo_height', 52, 24, 240) . 'px',
     ],
   ];
 }
@@ -58,6 +61,19 @@ function custom_school_theme_preprocess_html(array &$variables): void {
 function custom_school_theme_preprocess_page(array &$variables): void {
   $variables['show_top_bar'] = custom_school_theme_setting_bool('show_top_bar', TRUE);
   $variables['show_breadcrumbs'] = custom_school_theme_setting_bool('show_breadcrumbs', TRUE);
+  $dark_mode_enabled = custom_school_theme_setting_bool('dark_mode_enabled', TRUE);
+  $dark_mode_source = custom_school_theme_allowed_value((string) theme_get_setting('dark_mode_source'), [
+    'system',
+    'default',
+  ], 'system');
+  $dark_mode_default = custom_school_theme_allowed_value((string) theme_get_setting('dark_mode_default'), [
+    'light',
+    'dark',
+  ], 'light');
+  $dark_mode_mode = $dark_mode_source === 'default' ? $dark_mode_default : 'system';
+  $variables['dark_mode_enabled'] = $dark_mode_enabled;
+  $variables['dark_mode_mode'] = $dark_mode_mode;
+  $variables['show_dark_toggle'] = $dark_mode_enabled && $dark_mode_mode === 'system';
   $variables['contact_email'] = trim((string) theme_get_setting('contact_email'));
   $variables['contact_phone'] = trim((string) theme_get_setting('contact_phone'));
   $variables['contact_address'] = trim((string) theme_get_setting('contact_address'));
@@ -71,6 +87,123 @@ function custom_school_theme_preprocess_page(array &$variables): void {
   $variables['social_links'] = array_filter($social_links, static fn(string $url): bool => $url !== '');
   $variables['footer_copyright'] = (string) theme_get_setting('footer_copyright');
   $variables['footer_description'] = (string) theme_get_setting('footer_description');
+
+  // Header menu should only come from the placed Primary Menu region block.
+  $variables['header_main_menu'] = $variables['page']['primary_menu'] ?? NULL;
+
+  $variables['home_slides'] = [];
+  if (!empty($variables['is_front'])) {
+    $nids = \Drupal::entityQuery('node')
+      ->accessCheck(TRUE)
+      ->condition('status', 1)
+      ->condition('promote', 1)
+      ->sort('created', 'DESC')
+      ->range(0, 6)
+      ->execute();
+
+    if (!empty($nids)) {
+      $nodes = Node::loadMultiple($nids);
+      $file_url_generator = \Drupal::service('file_url_generator');
+
+      foreach ($nids as $nid) {
+        if (!isset($nodes[$nid])) {
+          continue;
+        }
+
+        $node = $nodes[$nid];
+        $title = $node->label();
+
+        $body_summary = '';
+        if ($node->hasField('body') && !$node->get('body')->isEmpty()) {
+          $summary = (string) $node->get('body')->summary;
+          $value = (string) $node->get('body')->value;
+          $body_summary = $summary !== '' ? $summary : custom_school_theme_trim_text(strip_tags($value), 200);
+        }
+
+        $slide_category = '';
+        foreach ($node->getFieldDefinitions() as $field_name => $field_definition) {
+          if ($field_definition->getType() === 'entity_reference'
+            && $field_definition->getSetting('target_type') === 'taxonomy_term'
+            && !$node->get($field_name)->isEmpty()
+          ) {
+            $first_item = $node->get($field_name)->first();
+            if ($first_item && $first_item->entity) {
+              $slide_category = $first_item->entity->label();
+              break;
+            }
+          }
+        }
+
+        $image_url = '';
+        if ($node->hasField('field_image') && !$node->get('field_image')->isEmpty() && $node->get('field_image')->entity) {
+          /** @var \Drupal\file\FileInterface $image */
+          $image = $node->get('field_image')->entity;
+          $image_url = $file_url_generator->generateString($image->getFileUri());
+        }
+
+        $variables['home_slides'][] = [
+          'kicker' => $slide_category !== '' ? $slide_category : (string) t('Featured'),
+          'title' => $title,
+          'description' => $body_summary,
+          'url' => $node->toUrl()->toString(),
+          'image_url' => $image_url,
+        ];
+      }
+    }
+  }
+
+  // Page banner data for non-front pages.
+  $variables['page_banner_kicker'] = '';
+  $variables['page_banner_title'] = '';
+  $variables['page_banner_image_url'] = '';
+
+  if (empty($variables['is_front'])) {
+    $page_node = \Drupal::routeMatch()->getParameter('node');
+    if ($page_node instanceof \Drupal\node\NodeInterface) {
+      $variables['page_banner_title'] = $page_node->label();
+
+      foreach (['field_image', 'field_fluid_image', 'fluid_image'] as $banner_image_field) {
+        if (!$page_node->hasField($banner_image_field) || $page_node->get($banner_image_field)->isEmpty()) {
+          continue;
+        }
+
+        $image_item = $page_node->get($banner_image_field)->first();
+        if (!$image_item || !$image_item->entity) {
+          continue;
+        }
+
+        $image_entity = $image_item->entity;
+        if ($image_entity instanceof \Drupal\file\FileInterface) {
+          $variables['page_banner_image_url'] = \Drupal::service('file_url_generator')->generateString($image_entity->getFileUri());
+          break;
+        }
+
+        if ($image_entity instanceof \Drupal\media\MediaInterface) {
+          foreach (['field_media_image', 'thumbnail', 'field_image', 'image'] as $media_image_field) {
+            if ($image_entity->hasField($media_image_field) && !$image_entity->get($media_image_field)->isEmpty() && $image_entity->get($media_image_field)->entity instanceof \Drupal\file\FileInterface) {
+              /** @var \Drupal\file\FileInterface $media_image */
+              $media_image = $image_entity->get($media_image_field)->entity;
+              $variables['page_banner_image_url'] = \Drupal::service('file_url_generator')->generateString($media_image->getFileUri());
+              break 2;
+            }
+          }
+        }
+      }
+
+      foreach ($page_node->getFieldDefinitions() as $field_name => $field_definition) {
+        if ($field_definition->getType() === 'entity_reference'
+          && $field_definition->getSetting('target_type') === 'taxonomy_term'
+          && !$page_node->get($field_name)->isEmpty()
+        ) {
+          $first_term_item = $page_node->get($field_name)->first();
+          if ($first_term_item && $first_term_item->entity) {
+            $variables['page_banner_kicker'] = $first_term_item->entity->label();
+            break;
+          }
+        }
+      }
+    }
+  }
 }
 
 /**
@@ -181,6 +314,50 @@ function custom_school_theme_form_system_theme_settings_alter(array &$form, Form
     '#default_value' => custom_school_theme_setting_bool('sticky_header', TRUE),
   ];
 
+  $form['custom_school_theme']['display']['dark_mode_enabled'] = [
+    '#type' => 'checkbox',
+    '#title' => t('Enable dark mode'),
+    '#default_value' => custom_school_theme_setting_bool('dark_mode_enabled', TRUE),
+    '#description' => t('Allow dark styling in the theme. Disable to force light mode globally.'),
+  ];
+
+  $form['custom_school_theme']['display']['dark_mode_source'] = [
+    '#type' => 'select',
+    '#title' => t('Dark mode behavior'),
+    '#options' => [
+      'system' => t('Follow device/system theme'),
+      'default' => t('Use default theme mode'),
+    ],
+    '#default_value' => custom_school_theme_allowed_value((string) theme_get_setting('dark_mode_source'), [
+      'system',
+      'default',
+    ], 'system'),
+    '#states' => [
+      'visible' => [
+        ':input[name="dark_mode_enabled"]' => ['checked' => TRUE],
+      ],
+    ],
+  ];
+
+  $form['custom_school_theme']['display']['dark_mode_default'] = [
+    '#type' => 'radios',
+    '#title' => t('Default theme mode'),
+    '#options' => [
+      'light' => t('Light'),
+      'dark' => t('Dark'),
+    ],
+    '#default_value' => custom_school_theme_allowed_value((string) theme_get_setting('dark_mode_default'), [
+      'light',
+      'dark',
+    ], 'light'),
+    '#states' => [
+      'visible' => [
+        ':input[name="dark_mode_enabled"]' => ['checked' => TRUE],
+        ':input[name="dark_mode_source"]' => ['value' => 'default'],
+      ],
+    ],
+  ];
+
   $form['custom_school_theme']['display']['content_density'] = [
     '#type' => 'radios',
     '#title' => t('Content density'),
@@ -209,6 +386,26 @@ function custom_school_theme_form_system_theme_settings_alter(array &$form, Form
       'glass',
       'contrast',
     ], 'solid'),
+  ];
+
+  $form['custom_school_theme']['display']['header_logo_width'] = [
+    '#type' => 'number',
+    '#title' => t('Header logo width (px)'),
+    '#default_value' => custom_school_theme_setting_int('header_logo_width', 220, 80, 600),
+    '#min' => 80,
+    '#max' => 600,
+    '#step' => 5,
+    '#description' => t('Controls the maximum width of the logo or header branding image.'),
+  ];
+
+  $form['custom_school_theme']['display']['header_logo_height'] = [
+    '#type' => 'number',
+    '#title' => t('Header logo height (px)'),
+    '#default_value' => custom_school_theme_setting_int('header_logo_height', 52, 24, 240),
+    '#min' => 24,
+    '#max' => 240,
+    '#step' => 1,
+    '#description' => t('Controls the maximum height of the logo or header branding image.'),
   ];
 
   $form['custom_school_theme']['display']['container_width'] = [
@@ -440,4 +637,88 @@ function custom_school_theme_setting_bool(string $setting_name, bool $fallback):
 function custom_school_theme_normalize_hex_color(string $value, string $fallback): string {
   $value = trim($value);
   return preg_match('/^#[0-9a-fA-F]{6}$/', $value) === 1 ? strtoupper($value) : $fallback;
+}
+
+/**
+ * Trims plain text to a character length with an ellipsis.
+ */
+function custom_school_theme_trim_text(string $text, int $max_length): string {
+  $text = trim(preg_replace('/\s+/', ' ', $text) ?? '');
+  if ($text === '' || mb_strlen($text) <= $max_length) {
+    return $text;
+  }
+
+  return rtrim(mb_substr($text, 0, $max_length - 1)) . '...';
+}
+
+/**
+ * Returns available node content types as select options.
+ */
+function custom_school_theme_get_content_type_options(): array {
+  $options = [];
+  $node_types = \Drupal::entityTypeManager()->getStorage('node_type')->loadMultiple();
+  foreach ($node_types as $machine_name => $node_type) {
+    $options[$machine_name] = $node_type->label();
+  }
+
+  asort($options);
+  return $options;
+}
+
+/**
+ * Returns taxonomy term reference field options for a node content type.
+ */
+function custom_school_theme_get_taxonomy_field_options(string $content_type): array {
+  $options = [];
+  if ($content_type === '') {
+    return $options;
+  }
+
+  $definitions = \Drupal::service('entity_field.manager')->getFieldDefinitions('node', $content_type);
+  foreach ($definitions as $field_name => $definition) {
+    if ($definition->getType() !== 'entity_reference') {
+      continue;
+    }
+
+    if (($definition->getSetting('target_type') ?? '') !== 'taxonomy_term') {
+      continue;
+    }
+
+    $options[$field_name] = $definition->getLabel() . ' (' . $field_name . ')';
+  }
+
+  asort($options);
+  return $options;
+}
+
+/**
+ * Returns taxonomy term options for selected field vocabularies.
+ */
+function custom_school_theme_get_term_options_for_field(string $content_type, string $field_name): array {
+  $options = [];
+  if ($content_type === '' || $field_name === '') {
+    return $options;
+  }
+
+  $definitions = \Drupal::service('entity_field.manager')->getFieldDefinitions('node', $content_type);
+  if (!isset($definitions[$field_name])) {
+    return $options;
+  }
+
+  $handler_settings = $definitions[$field_name]->getSetting('handler_settings') ?? [];
+  $bundles = $handler_settings['target_bundles'] ?? [];
+  if (empty($bundles)) {
+    return $options;
+  }
+
+  $term_storage = \Drupal::entityTypeManager()->getStorage('taxonomy_term');
+  foreach (array_keys($bundles) as $vocabulary) {
+    $terms = $term_storage->loadTree($vocabulary);
+    foreach ($terms as $term) {
+      $options[(int) $term->tid] = $term->name;
+    }
+  }
+
+  asort($options);
+  return $options;
 }

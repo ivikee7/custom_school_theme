@@ -1,8 +1,17 @@
 show_top_bar: true
 show_breadcrumbs: true
 sticky_header: true
+dark_mode_enabled: true
+dark_mode_source: system
+dark_mode_default: light
 content_density: comfortable
 header_variant: solid
+header_logo_width: 220
+header_logo_height: 52
+home_slider_content_type: article
+home_slider_taxonomy_field: field_tags
+home_slider_category_tid: 0
+home_slider_limit: 4
 container_width: 1200
 border_radius: 14
 contact_email: 'admissions@example-school.edu'
